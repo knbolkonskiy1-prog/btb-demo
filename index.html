@@ -39,10 +39,15 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.75;str
 #splash.out{opacity:0;pointer-events:none}
 #splash.gone{display:none}
 .sp-wrap{position:relative;width:150px;height:150px}
-.sp-glow{position:absolute;inset:-60px;border-radius:50%;background:radial-gradient(circle,rgba(229,169,84,.38) 0,rgba(229,169,84,.12) 38%,rgba(229,169,84,0) 68%);opacity:0;animation:glow .7s 1.1s ease-in-out 2 both}
+.sp-glow{position:absolute;inset:-60px;border-radius:50%;background:radial-gradient(circle,rgba(229,169,84,.38) 0,rgba(229,169,84,.12) 38%,rgba(229,169,84,0) 68%);opacity:0;animation:glow .75s 1.3s ease-in-out 2 both}
 .sp-wrap svg{position:relative;width:150px;height:150px}
-.sp-house{fill:none;stroke:var(--tx);stroke-width:4;stroke-linejoin:miter;stroke-dasharray:400;stroke-dashoffset:400;animation:draw 1.6s .15s cubic-bezier(.45,0,.25,1) forwards}
-.sp-text{fill:var(--tx);font:600 17px var(--fh);letter-spacing:.06em;opacity:0;animation:fade .5s 1.55s var(--ease) forwards}
+.sp-line,.sp-line *{fill:none;stroke:var(--tx);stroke-width:3.6;stroke-linejoin:miter;stroke-dasharray:1;stroke-dashoffset:1}
+.sp-house{animation:draw 1.3s .1s cubic-bezier(.45,0,.25,1) forwards}
+.sp-ceil{animation:draw .45s 1.05s cubic-bezier(.45,0,.25,1) forwards}
+.sp-txt *{animation:draw .6s 1.2s cubic-bezier(.45,0,.25,1) forwards}
+.sp-txt *:nth-child(n+5){animation-delay:1.35s}
+/* ластик проходит по диагонали и стирает полосу, как в их логотипе */
+.sp-erase{fill:none;stroke:#000;stroke-width:5;stroke-linecap:butt;stroke-dasharray:1;stroke-dashoffset:1;animation:draw .4s 2s cubic-bezier(.6,0,.4,1) forwards}
 @keyframes draw{to{stroke-dashoffset:0}}
 @keyframes fade{to{opacity:1}}
 @keyframes glow{0%,100%{opacity:0;transform:scale(1)}50%{opacity:1;transform:scale(1.04)}}
@@ -276,7 +281,7 @@ body.has-bb #bb{display:block}
 
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;animation-delay:0s!important;transition-duration:.01ms!important}
-  .sp-house{stroke-dashoffset:0}.sp-text{opacity:1}
+  .sp-line,.sp-line *,.sp-erase{stroke-dashoffset:0}
 }
 </style>
 </head>
@@ -285,10 +290,26 @@ body.has-bb #bb{display:block}
 <div id="splash" aria-hidden="true">
   <div class="sp-wrap">
     <div class="sp-glow"></div>
-    <svg viewBox="0 0 120 120">
-      <path class="sp-house" d="M14 112V48L60 14L88 34.7V22H96V40.6L106 48V112Z"/>
-      <text class="sp-text" x="60" y="71" text-anchor="middle">BORN</text>
-      <text class="sp-text" x="60" y="95" text-anchor="middle">TO BE</text>
+    <!-- знак перерисован по их аватарке: домик, линейные буквы, «стёртая» диагональ -->
+    <svg viewBox="36 36 156 138">
+      <defs><mask id="sp-er" maskUnits="userSpaceOnUse" x="36" y="36" width="156" height="138">
+        <rect x="36" y="36" width="156" height="138" fill="#fff"/>
+        <path class="sp-erase" pathLength="1" d="M43 81.25L156.5 166.4"/>
+      </mask></defs>
+      <g mask="url(#sp-er)">
+      <path class="sp-line sp-house" pathLength="1" d="M47 164V73L114 46L145 58.5V49H153V61.7L181 73V164Z"/>
+      <path class="sp-line sp-ceil" pathLength="1" d="M47 73H181"/>
+      <g class="sp-line sp-txt">
+        <path pathLength="1" d="M58 83V110H69a6.75 6.75 0 0 0 0-13.5H58M58 96.5H67a6.75 6.75 0 0 0 0-13.5H58"/>
+        <ellipse pathLength="1" cx="95" cy="96.5" rx="13" ry="13.5"/>
+        <path pathLength="1" d="M117 110V83H128a6.75 6.75 0 0 1 0 13.5H117M126 96.5L137 110"/>
+        <path pathLength="1" d="M145 110V83L171 110V83"/>
+        <path pathLength="1" d="M57 125H79M68 125V155"/>
+        <ellipse pathLength="1" cx="97" cy="140" rx="14" ry="15"/>
+        <path pathLength="1" d="M127 125V155H139a7.5 7.5 0 0 0 0-15H127M127 140H137a7.5 7.5 0 0 0 0-15H127"/>
+        <path pathLength="1" d="M173 125H153V155H173M153 140H170"/>
+      </g>
+      </g>
     </svg>
   </div>
 </div>
@@ -299,7 +320,7 @@ body.has-bb #bb{display:block}
     <div class="hrow">
       <button class="hback press" id="hback" data-act="back"></button>
       <div class="brand">
-        <svg viewBox="0 0 120 120" aria-hidden="true"><path d="M14 112V48L60 14L88 34.7V22H96V40.6L106 48V112Z" fill="none" stroke="#F4EEE4" stroke-width="7"/></svg>
+        <svg viewBox="40 40 148 130" aria-hidden="true"><path d="M47 164V73L114 46L145 58.5V49H153V61.7L181 73V164ZM47 73H181" fill="none" stroke="#F4EEE4" stroke-width="9"/></svg>
         <div><b>Born to be</b><small id="demoLbl">Demo concept</small></div>
       </div>
       <div class="lang" role="group" aria-label="Language">
@@ -868,7 +889,7 @@ go('home');
   if (sp.classList.contains('gone')) return;
   try { sessionStorage.setItem('btb-splash', '1'); } catch (e) {}
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  setTimeout(() => { sp.classList.add('out'); setTimeout(() => sp.classList.add('gone'), 450); }, reduce ? 300 : 2500);
+  setTimeout(() => { sp.classList.add('out'); setTimeout(() => sp.classList.add('gone'), 450); }, reduce ? 300 : 2750);
 })();
 </script>
 </body>
