@@ -164,7 +164,16 @@ h2.sec{font:600 17px/1.25 var(--fh);margin:28px 0 12px}
 .fact svg.i{color:var(--amb)}
 .fact span{font-size:13px;color:var(--tx2);width:78px;flex:none}
 .fact b{font-weight:700;font-size:14px}
-.desc{margin-top:14px;color:var(--tx);opacity:.9}
+.about{position:relative;margin-top:16px;max-height:184px;overflow:hidden;color:var(--tx);transition:max-height .3s var(--ease)}
+.about::after{content:"";position:absolute;left:0;right:0;bottom:0;height:64px;background:linear-gradient(rgba(15,13,10,0),var(--bg));pointer-events:none;transition:opacity .2s}
+.about.open{max-height:none}
+.about.open::after{opacity:0}
+.about p{margin-bottom:10px;opacity:.9}
+.about h4{font:600 13px/1.3 var(--fh);color:var(--amb);margin:16px 0 8px}
+.about ul{list-style:none;margin-bottom:10px}
+.about li{position:relative;padding-left:16px;margin-bottom:6px;color:var(--tx);opacity:.9}
+.about li::before{content:"";position:absolute;left:2px;top:.62em;width:5px;height:5px;border-radius:50%;background:var(--amb)}
+.more{margin-top:4px;padding:8px 0;font-weight:700;font-size:14px;color:var(--amb)}
 .lnk{display:inline-flex;align-items:center;gap:8px;margin-top:14px;padding:9px 14px;border-radius:999px;border:1px solid var(--ln);font-size:13px;font-weight:700;color:var(--tx2)}
 .lnk svg.i{width:16px;height:16px}
 .after{margin-top:8px;scroll-margin-top:calc(var(--st) + 120px)}
@@ -391,40 +400,154 @@ const EVENTS = [
   { id: 'techno-stretching', start: '10:30', end: '12:00', cat: 'body', place: 'rooftop',
     host: { ru: 'Катя', en: 'Kate' },
     title: { ru: 'Techno Stretching', en: 'Techno Stretching' },
-    sub: { ru: 'Растяжка под электронику', en: 'Stretching to electronic music' },
-    desc: { ru: 'Мягкая растяжка в ритме электронной музыки на деревянной крыше комплекса.', en: 'Gentle stretching to an electronic beat on the wooden rooftop.' } },
+    sub: { ru: 'Растяжка и мобильность под электронную музыку', en: 'Stretching and mobility to electronic music' },
+  },
   { id: 'mastermind', start: '11:00', end: '13:00', cat: 'meet', place: 'cafe-sofa',
     host: { ru: 'Татьяна Сиренко', en: 'Tatiana Sirenko' },
     title: { ru: 'Мастермайнд 2.0', en: 'Mastermind 2.0' },
     sub: { ru: 'Открытая групповая терапия', en: 'Open group therapy (in Russian)' },
-    desc: { ru: 'Открытый круг в диванной зоне кафе: делимся запросами и ищем решения вместе.', en: 'An open circle in the café sofa area: share what’s on your mind and find answers together. Held in Russian.' } },
+  },
   { id: 'functional-training', start: '12:30', end: '13:30', cat: 'body', place: 'rooftop',
     host: { ru: 'Элиза', en: 'Eliza' },
     title: { ru: 'Функциональная тренировка', en: 'Functional Training' },
     sub: { ru: 'Тренировка на всё тело', en: 'Full-body workout' },
-    desc: { ru: 'Тренировка на всё тело на крыше с видом на черепичные крыши.', en: 'A full-body session on the rooftop overlooking the tiled roofs.' } },
+  },
   { id: 'stretching-mobility', start: '13:40', end: '15:00', cat: 'body', place: 'rooftop',
     host: { ru: 'Элиза', en: 'Eliza' },
     title: { ru: 'Растяжка и мобильность', en: 'Stretching & Mobility' },
     sub: { ru: 'Гибкость и подвижность суставов', en: 'Flexibility and joint mobility' },
-    desc: { ru: 'Растяжка и работа с подвижностью суставов — спокойно и в своём темпе.', en: 'Stretching and joint mobility work — calm and at your own pace.' } },
+  },
   { id: 'body-remembers', start: '15:30', end: '17:00', cat: 'meet', place: 'rooftop',
     host: { ru: 'Дмитрий Мамонтов', en: 'Dmitry Mamontov' },
     title: { ru: 'Тело помнит всё', en: 'The Body Remembers Everything' },
-    sub: { ru: 'Психосоматический мастер-класс', en: 'Psychosomatic workshop' },
-    desc: { ru: 'Психосоматический мастер-класс: как тело хранит опыт и эмоции и как с этим работать.', en: 'A psychosomatic workshop on how the body stores experience and emotion — and how to work with it.' } },
+    sub: { ru: 'Психосоматическая практика для снятия напряжения и зажимов', en: 'A psychosomatic practice to release tension and tightness' },
+  },
   { id: 'holistic-health', start: '17:30', end: '19:00', cat: 'body', place: 'rooftop',
     host: { ru: 'Абдусалам Анасов', en: 'Abdusalam Anasov' },
     title: { ru: 'Висцеральная терапия и целостное здоровье', en: 'Visceral Therapy & Holistic Health' },
-    sub: { ru: 'Практика и разговор о здоровье', en: 'Practice and a talk on health' },
-    desc: { ru: 'Висцеральная терапия и разговор о целостном здоровье: как связаны тело и самочувствие.', en: 'Visceral therapy and a conversation about holistic health and how body and wellbeing connect.' } },
+    sub: { ru: 'Основы здоровья в целостном подходе', en: 'Fundamentals of holistic health' },
+  },
   { id: 'movie-eat-pray-love', start: '19:30', end: null, cat: 'cinema', place: 'cafe',
     host: null, noPhoto: true,
     title: { ru: 'Киноужин: «Ешь, молись, люби»', en: 'Movie dinner: Eat Pray Love' },
     sub: { ru: 'Фильм 2010 года', en: '2010 film' },
-    desc: { ru: 'Вечер кино в кафе: ужин и фильм «Ешь, молись, люби» (2010) — история, которая во многом происходит на Бали.', en: 'Movie night at the café: dinner and Eat Pray Love (2010) — a story largely set in Bali.' } }
+  }
 ];
 const EV = Object.fromEntries(EVENTS.map(e => [e.id, e]));
+
+/* Описания из постов канала @borntobe_complex (посты 2232–2238), без эмодзи, контактов и служебных строк.
+   Строка — абзац, { h } — подзаголовок, { ul } — список. */
+const ABOUT = {
+  'techno-stretching': {
+    ru: ['Привет, я Kate!',
+      'Приглашаю вас на 1,5-часовую тренировку Techno Stretching — растяжку и мобильность под электронную музыку, где движение встречается с ритмом, а забота о теле превращается в удовольствие.',
+      'Будем мягко и активно работать над гибкостью и подвижностью тела, снимать мышечное напряжение, улучшать осанку и расширять амплитуду движений. Настраивайтесь на практику, после которой тело почувствует себя свободнее, легче и живее.',
+      { h: 'Что тебя ждёт на тренировке' },
+      { ul: ['Мягкая разминка и подготовка тела к растяжке', 'Работа с мобильностью позвоночника и суставов', 'Снятие напряжения в спине, шее и плечах', 'Улучшение подвижности тазобедренных суставов', 'Работа над продольным и поперечным шпагатами', 'Развитие гибкости и улучшение осанки'] },
+      'Тренировка подходит для любого уровня подготовки — можно прийти с любым опытом и просто двигаться в своём темпе.'],
+    en: ['Hi, I’m Kate!',
+      'I’d love to invite you to a 90-minute Techno Stretching session — a dynamic stretching and mobility practice where mindful movement meets electronic music, and taking care of your body becomes something you truly enjoy.',
+      'We’ll work on flexibility and mobility, release muscle tension, improve posture, and expand your range of motion. Expect a practice that helps your body feel lighter, freer, and more alive — all to the rhythm of electronic beats.',
+      { h: 'What to expect' },
+      { ul: ['A gentle warm-up to prepare your body for stretching', 'Exercises to improve spinal and joint mobility', 'Releasing tension in the back, neck, and shoulders', 'Improving hip mobility', 'Working towards front and middle splits', 'Developing flexibility and improving posture'] },
+      'All levels are welcome — come as you are and move at your own pace.']
+  },
+  mastermind: {
+    ru: ['Друзья, меня зовут Татьяна Сиренко. Я кризисный и бизнес-психолог, аддиктолог, гипнотерапевт, семейно-системный терапевт.',
+      'Во вторник, 8 декабря, в 11:00 я проведу открытую групповую терапию «Мастермайнд 2.0» с элементами расстановок и символдрамы.',
+      'Это пространство для исследования себя, своих отношений, желаний, внутренних конфликтов и повторяющихся жизненных сценариев. Через собственный запрос, наблюдение за другими участниками и обратную связь можно увидеть привычные механизмы поведения и найти новые способы взаимодействия с собой и окружающими.',
+      { h: 'Как проходит встреча' },
+      'Каждый участник приходит со своим запросом или без него. Можно поработать со своей ситуацией или принять участие в работе других участников.',
+      'Мы соблюдаем правила безопасного пространства и тайминг.',
+      { h: 'Встреча будет полезна, если вы' },
+      { ul: ['сталкиваетесь с зависимым поведением и снова и снова попадаете в одни и те же сценарии', 'испытываете тревогу, апатию, внутреннее напряжение или ощущение потерянности', 'испытываете сложности в отношениях, не можете построить отношения или сохранить близость', 'сталкиваетесь со сложностями в отношениях с деньгами, самореализацией и собственными желаниями', 'не умеете выдерживать собственные чувства, выражать их или справляться с эмоциональным напряжением', 'подавляете свои желания, не можете отказывать или с трудом выдерживаете отказ другого человека'] }],
+    en: ['Hello, my name is Tatiana Sirenko. I am a crisis and business psychologist, addiction specialist, hypnotherapist, and family systems therapist.',
+      'On Tuesday, December 8, at 11:00 AM, I will be hosting an open group therapy session, Mastermind 2.0, incorporating family constellation work and symbol drama techniques.',
+      'This is a space for exploring yourself, your relationships, desires, inner conflicts, and recurring life patterns. Through your own personal topic, observing other participants, and sharing feedback, you can discover familiar behavioral patterns and find new ways of relating to yourself and others.',
+      { h: 'How does it work?' },
+      'Each participant can bring a personal topic or come without one. You can explore your own situation or take part in the work of other participants.',
+      'We follow shared guidelines to maintain a safe space and respect the session schedule.',
+      { h: 'This session may be helpful if you' },
+      { ul: ['experience addictive behaviors and find yourself repeating the same patterns', 'experience anxiety, apathy, inner tension, or a feeling of being lost', 'experience difficulties in relationships, struggle to build relationships, or maintain emotional intimacy', 'experience difficulties with money, self-realization, and expressing your own desires', 'struggle to tolerate your own feelings, express them, or manage emotional tension', 'suppress your desires, find it difficult to say no, or struggle to accept another person’s refusal'] },
+      'Language: Russian.']
+  },
+  'functional-training': {
+    ru: ['Привет, я Элиза! Сертифицированный тренер.',
+      'Приглашаю вас на функциональную тренировку! Будем работать со всем телом, укреплять мышцы, развивать силу и выносливость, чтобы становиться сильнее не только на тренировках, но и в повседневной жизни.',
+      { h: 'Что тебя ждёт на тренировке' },
+      { ul: ['Динамическая разминка', 'Активная проработка ног и ягодиц', 'Укрепление мышц верхней части тела', 'Проработка пресса и укрепление кора', 'Развитие мышечной силы и выносливости'] },
+      'Тренировка подходит для любого уровня подготовки!'],
+    en: ['Hi, I’m Eliza! I’m a certified fitness instructor.',
+      'I’d love to invite you to my Functional Training class! We’ll strengthen the entire body, build strength and endurance, and help you feel stronger both during workouts and in everyday life.',
+      { h: 'What to expect' },
+      { ul: ['A dynamic warm-up', 'Leg and glute exercises', 'Upper-body strengthening', 'Abs and core strengthening', 'Building muscular strength and endurance'] },
+      'All levels are welcome!']
+  },
+  'stretching-mobility': {
+    ru: ['Привет, я Элиза! Сертифицированный тренер по йоге, пилатесу и растяжке.',
+      'Приглашаю вас на тренировку по растяжке и мобильности! Будем развивать гибкость, улучшать подвижность позвоночника и суставов, снимать напряжение и учиться лучше чувствовать своё тело.',
+      { h: 'Что тебя ждёт на тренировке' },
+      { ul: ['Мягкая разминка и подготовка тела к растяжке', 'Работа с мобильностью позвоночника', 'Снятие напряжения в спине, шее и плечах', 'Улучшение подвижности тазобедренных суставов', 'Работа над продольным и поперечным шпагатами', 'Развитие гибкости, улучшение осанки и свободы движений'] },
+      'Тренировка подходит для любого уровня подготовки!'],
+    en: ['Hi, I’m Eliza! I’m a certified yoga, Pilates, and stretching instructor.',
+      'I’d love to invite you to my Stretching & Mobility class! We’ll work on improving flexibility, increasing spinal and joint mobility, releasing tension, and building a deeper connection with our bodies.',
+      { h: 'What to expect' },
+      { ul: ['A gentle warm-up to prepare your body for stretching', 'Exercises to improve spinal mobility', 'Releasing tension in the back, neck, and shoulders', 'Improving hip mobility', 'Working towards front and middle splits', 'Developing flexibility, improving posture, and moving more freely'] },
+      'All levels are welcome!']
+  },
+  'body-remembers': {
+    ru: ['Мастер-класс с Дмитрием Мамонтовым. Психосоматическая практика для снятия напряжения и зажимов.',
+      'Стресс и непрожитые эмоции могут проявляться в теле мышечным напряжением, зажимами и скованностью движений.',
+      'На практике мы проверим, как работают ваши мышцы, выявим зоны напряжения и освоим способы их расслабления. Через движение, дыхание и внимание активируем «спящие» мышцы и восстановим контакт с телом, интуицией и внутренней энергией.',
+      { h: 'Часть 1 — диагностика тела' },
+      { ul: ['Проверим работу мышц и выявим мышечное и фасциальное напряжение', 'Исследуем связь стресса, эмоций и телесных зажимов', 'Научимся снимать напряжение и двигаться свободнее', 'Разберём, как улучшить работу мышц и эффективность тренировок'] },
+      { h: 'Часть 2 — соматика' },
+      { ul: ['Практики для успокоения нервной системы и внутреннего равновесия', 'Улучшение связи между мозгом и мышцами через осознанное движение', 'Современная медитация через дыхание, внимание и пульсацию'] },
+      'Методы: психосоматика, остеопатия, нейрофизиология, меридианы и крийя.',
+      { h: 'Ведущий' },
+      'Дмитрий Мамонтов. 22+ года практики — от преподавания в университете и работы с профессиональными спортсменами до изучения клинической психологии, реабилитации, целительства, практик работы с телом и сознанием и создания системы IMPULSE.'],
+    en: ['Masterclass with Dmitry Mamontov. A psychosomatic practice to release tension and tightness.',
+      'Stress and unprocessed emotions can show up in the body as muscle tension, tightness, and restricted movement.',
+      'During the practice, we will test how your muscles work, identify areas of tension, and learn ways to release it. Through movement, breathing, and attention, we will activate “sleeping” muscles and reconnect with the body, intuition, and inner energy.',
+      { h: 'Part 1 — body diagnostics' },
+      { ul: ['Test muscle function and identify muscle and fascial tension', 'Explore the connection between stress, emotions, and physical tension', 'Learn to release tension and move more freely', 'Discover how to improve muscle function and workout efficiency'] },
+      { h: 'Part 2 — somatics' },
+      { ul: ['Practices to calm the nervous system and restore inner balance', 'Improve the connection between your brain and muscles through conscious movement', 'Modern meditation through breathing, attention, and pulsation'] },
+      'Methods: Psychosomatics, Osteopathy, Neurophysiology, Meridians, and Kriya.',
+      { h: 'Facilitator' },
+      'Dmitry Mamontov. 22+ years of practice — from university teaching and working with professional athletes to studies in clinical psychology, rehabilitation, healing, mind-body practices, and creating the IMPULSE System.']
+  },
+  'holistic-health': {
+    ru: ['Приветствую всех. Я Абдусалам Анасов. Являюсь висцеральным терапевтом, остеопатом и кинезиологом.',
+      'В этот день рад буду поделиться с вами основами здоровья в целостном подходе.',
+      'Расскажу о своём личном опыте на протяжении около 10 лет наблюдений и практики: что же влияет на здоровье организма в целом.',
+      'Проведу по желанию диагностику состояния организма и также поделюсь практикой работы с одной из зон живота (висцеральная терапия).',
+      'Будем практиковать каждый сам с собой и по желанию практика друг с другом (мужчины с мужчинами, девушки с девушками).',
+      'Рад буду вам, до встречи!'],
+    en: ['Greetings everyone. My name is Abdusalam Anasov. I am a visceral therapist, osteopath, and kinesiologist.',
+      'I will be happy to share with you the fundamentals of holistic health.',
+      'I will share my personal experience from nearly 10 years of observation and practice — what affects the overall health of the body.',
+      'I will conduct a body diagnostic upon request, and I will also share my work on one of the abdominal zones (visceral therapy).',
+      'We will each practice on ourselves and, if desired, practice with each other (men with men, women with women).',
+      'I look forward to meeting you — see you soon.']
+  },
+  'movie-eat-pray-love': {
+    ru: ['8 декабря приглашаем на киноужин: «Ешь, молись, люби» (Eat Pray Love, 2010).',
+      'После непростого развода Элизабет Гилберт решает оставить привычную жизнь и отправиться в путешествие, чтобы заново познакомиться с собой. Италия учит её наслаждаться жизнью, Индия — искать внутреннюю гармонию через духовные практики, а Бали неожиданно открывает ей дорогу к любви и новому ощущению счастья.',
+      'Красивая и атмосферная история с Джулией Робертс о поиске себя, свободе, внутреннем равновесии и смелости начать жизнь заново. Особенное настроение фильму придают пейзажи Бали, где снималась значительная часть картины.',
+      { ul: ['IMDb: 5.9/10', '2010 · драма, мелодрама · 2 ч 13 мин', 'Режиссёр: Райан Мёрфи', 'В ролях: Джулия Робертс, Хавьер Бардем, Джеймс Франко'] },
+      'Приходите провести вечер в атмосфере путешествий, вдохновения и красивого кино — особенно близкого нам здесь, на Бали!'],
+    en: ['Join us on December 8 for our movie night: Eat Pray Love (2010).',
+      'After a difficult divorce, Elizabeth Gilbert decides to leave her familiar life behind and embark on a journey to rediscover herself. Italy teaches her to enjoy life’s pleasures, India helps her seek inner peace through spiritual practice, and Bali unexpectedly opens the door to love and a new understanding of happiness.',
+      'A beautiful and atmospheric film starring Julia Roberts about self-discovery, freedom, inner balance and the courage to begin again. The breathtaking landscapes of Bali, where much of the film was shot, make it especially memorable.',
+      { ul: ['IMDb: 5.9/10', '2010 · Drama, Romance · 2h 13min', 'Director: Ryan Murphy', 'Starring: Julia Roberts, Javier Bardem and James Franco'] },
+      'Join us for an evening of travel, inspiration and beautiful cinema — a story that feels especially close to us here in Bali!']
+  }
+};
+const aboutHTML = id => (ABOUT[id] ? ABOUT[id][S.lang] : []).map(b =>
+  typeof b === 'string' ? `<p>${esc(b)}</p>` : b.h ? `<h4>${esc(b.h)}</h4>` : `<ul>${b.ul.map(li => `<li>${esc(li)}</li>`).join('')}</ul>`).join('');
+// короткий текст для календаря: первый содержательный абзац
+const aboutShort = id => ((ABOUT[id] ? ABOUT[id][S.lang] : []).find(b => typeof b === 'string' && b.length > 80) || '');
 const evState = e => toMin(e.start) > NOW ? 'next' : (e.end && toMin(e.end) > NOW ? 'live' : 'past');
 const thumbOf = e => e.noPhoto ? `img/events/${e.id}-poster.jpg` : `img/events/${e.id}.jpg`;
 const photoOf = e => e.noPhoto ? 'img/pool-evening.jpg' : `img/events/${e.id}.jpg`; // чужой постер фильма — только миниатюрой
@@ -443,7 +566,7 @@ const I18N = {
     soonT: 'Расписание скоро', soonD: 'Собираем события на этот день. А пока — посмотрите, что сегодня.', toToday: 'К сегодняшнему дню',
     emptyCat: 'В этой категории сегодня ничего нет',
     when: 'Когда', where: 'Где', host: 'Ведущий', entry: 'Вход', entryV: 'Свободный · донат приветствуется', date: 'Вт, 8 декабря',
-    poster: 'Афиша ведущего', signup: 'Записаться', join: 'Присоединиться', signed: 'Вы записаны ✓', addCal: 'Добавить в календарь', rateIt: 'Оценить событие',
+    poster: 'Афиша ведущего', more: 'Читать полностью', less: 'Свернуть', signup: 'Записаться', join: 'Присоединиться', signed: 'Вы записаны ✓', addCal: 'Добавить в календарь', rateIt: 'Оценить событие',
     tRemind: 'Напомним в Telegram за час', tCal: 'Событие добавлено в календарь',
     after: 'После занятия', afterD: 'Пусть хорошее состояние продлится',
     massT: 'Массаж', massD: 'Восстановление после практики',
@@ -474,7 +597,7 @@ const I18N = {
     soonT: 'Schedule coming soon', soonD: 'We’re putting this day together. Meanwhile, see what’s on today.', toToday: 'Back to today',
     emptyCat: 'Nothing in this category today',
     when: 'When', where: 'Where', host: 'Host', entry: 'Entry', entryV: 'Free · donations welcome', date: 'Tue, Dec 8',
-    poster: 'Host’s poster', signup: 'Sign up', join: 'Join now', signed: 'You’re in ✓', addCal: 'Add to calendar', rateIt: 'Rate this event',
+    poster: 'Host’s poster', more: 'Read more', less: 'Show less', signup: 'Sign up', join: 'Join now', signed: 'You’re in ✓', addCal: 'Add to calendar', rateIt: 'Rate this event',
     tRemind: 'We’ll remind you in Telegram an hour before', tCal: 'Added to your calendar',
     after: 'After the session', afterD: 'Make the good feeling last',
     massT: 'Massage', massD: 'Recovery after practice',
@@ -594,7 +717,8 @@ const V = {
         ${reg ? `<span class="chipx st ${justReg === e.id ? 'pop' : ''}" style="color:var(--tq)">${ic('check')}${t.reg}</span>` : ''}
         <div class="ov"><span class="chipx">${t.cats[e.cat]} · ${timeRange(e)}</span><h1>${esc(L(e.title))}</h1><div class="s">${esc(L(e.sub))}</div></div></div>
       <div class="facts">${facts}</div>
-      <p class="desc">${esc(L(e.desc))}</p>
+      <div class="about" id="about">${aboutHTML(e.id)}</div>
+      <button class="more" data-act="more" aria-expanded="false" aria-controls="about">${t.more}</button>
       ${e.noPhoto ? '' : `<button class="lnk press" data-act="poster" data-id="${e.id}">${ic('image')}${t.poster}</button>`}
       <section class="after" id="after">
         <h2 class="sec">${t.after}</h2><p class="lead">${t.afterD}</p>
@@ -779,12 +903,13 @@ function addCal() {
   hap.light();
   if (inTG) {
     // в WebView Telegram blob-файлы не скачиваются — открываем шаблон Google Календаря
-    const u = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(title)}&dates=${utc(a)}/${utc(b)}&location=${encodeURIComponent(loc)}&details=${encodeURIComponent(L(e.desc))}`;
+    const u = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(title)}&dates=${utc(a)}/${utc(b)}&location=${encodeURIComponent(loc)}&details=${encodeURIComponent(aboutShort(e.id))}`;
     tg.openLink(u);
     return;
   }
+  const icsEsc = s => s.replace(/[\\,;]/g, '\\$&');
   const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//BORN TO BE//Demo//RU', 'BEGIN:VEVENT', `UID:${e.id}-20261208@btb-demo`, `DTSTAMP:${utc(NOW)}`,
-    `DTSTART:${utc(a)}`, `DTEND:${utc(b)}`, `SUMMARY:${title}`, `LOCATION:${loc}`, `DESCRIPTION:${L(e.desc)}`,
+    `DTSTART:${utc(a)}`, `DTEND:${utc(b)}`, `SUMMARY:${icsEsc(title)}`, `LOCATION:${icsEsc(loc)}`, `DESCRIPTION:${icsEsc(aboutShort(e.id))}`,
     'BEGIN:VALARM', 'TRIGGER:-PT1H', 'ACTION:DISPLAY', `DESCRIPTION:${title}`, 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
   const url = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' }));
   const lnk = Object.assign(document.createElement('a'), { href: url, download: `${e.id}.ics` });
@@ -859,6 +984,12 @@ document.addEventListener('click', ev => {
       break;
     }
     case 'rate': ev.stopPropagation(); openRate(id); break;
+    case 'more': {
+      const ab = document.getElementById('about'), open = ab.classList.toggle('open');
+      hap.sel(); el.textContent = open ? T().less : T().more; el.setAttribute('aria-expanded', open);
+      if (!open) ab.scrollIntoView({ block: 'nearest' });
+      break;
+    }
     case 'poster': hap.light(); openModal({ type: 'poster', id }); break;
     case 'close': if (ev.target === el || el.classList.contains('xbtn')) closeModal(); break;
     case 'star': hap.sel(); modal.n = +v; S.rated[modal.id] = +v; save(); redrawModal(); break;
