@@ -41,14 +41,12 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.75;str
 .sp-wrap{position:relative;width:150px;height:150px}
 .sp-glow{position:absolute;inset:-80px;border-radius:50%;background:radial-gradient(circle,rgba(229,169,84,.34) 0,rgba(229,169,84,.22) 18%,rgba(229,169,84,.11) 36%,rgba(229,169,84,.04) 54%,rgba(229,169,84,0) 70%);opacity:0;transform:scale(.08);animation:glowIn 2.4s 1.2s cubic-bezier(.22,.61,.36,1) forwards,breathe 2.6s 3.6s ease-in-out infinite alternate}
 .sp-wrap svg{position:relative;width:150px;height:150px}
-.sp-logo *{fill:none;stroke:var(--tx);stroke-width:4;stroke-linejoin:miter}.sp-logo .f{stroke-width:4.4}
-/* маска: белая линия бежит по контуру и открывает настоящий знак */
-.sp-m *{fill:none;stroke:#fff;stroke-width:10;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;animation:draw .8s cubic-bezier(.45,0,.25,1) forwards}
-.sp-m .m-house{animation-duration:2s;animation-delay:.2s}
-.sp-m .m-ceil{animation-duration:.7s;animation-delay:1.4s}
+.sp-logo *{fill:none;stroke:var(--tx);stroke-width:4;stroke-linejoin:miter;stroke-dasharray:1;stroke-dashoffset:1;animation:draw .8s cubic-bezier(.45,0,.25,1) forwards}
+.sp-logo .m-house,.sp-logo .m-ceil{stroke-width:4.4}
+.sp-logo .m-house{animation-duration:2s;animation-delay:.2s}
+.sp-logo .m-ceil{animation-duration:.7s;animation-delay:1.4s}
 .m-l1{animation-delay:1.7s}.m-l2{animation-delay:1.82s}.m-l3{animation-delay:1.94s}.m-l4{animation-delay:2.06s}
 .m-l5{animation-delay:2.1s}.m-l6{animation-delay:2.22s}.m-l7{animation-delay:2.34s}.m-l8{animation-delay:2.46s}
-.m-all{opacity:0;animation:fade .4s 3.1s forwards}
 @keyframes draw{to{stroke-dashoffset:0}}
 @keyframes fade{to{opacity:1}}
 @keyframes glowIn{0%{opacity:0;transform:scale(.08)}30%{opacity:.9}100%{opacity:1;transform:none}}
@@ -291,7 +289,7 @@ body.has-bb #bb{display:block}
 
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;animation-delay:0s!important;transition-duration:.01ms}
-  .sp-m *{stroke-dashoffset:0}.m-all,.sp-glow{opacity:1;transform:none}
+  .sp-logo *{stroke-dashoffset:0}.sp-glow{opacity:1;transform:none}
 }
 </style>
 </head>
@@ -300,16 +298,10 @@ body.has-bb #bb{display:block}
 <div id="splash" aria-hidden="true">
   <div class="sp-wrap">
     <div class="sp-glow"></div>
-    <!-- знак перерисован вектором по их логотипу; стёртые места — маска sp-cut, прорисовка — маска sp-m -->
+    <!-- vector redraw of their logo; erased spots cut by clipPath (SVG masks get rasterized in WebView) -->
     <svg viewBox="36 36 156 138">
-      <defs>
-        <mask id="sp-cut" maskUnits="userSpaceOnUse" x="36" y="36" width="156" height="138">
-          <rect x="36" y="36" width="156" height="138" fill="#fff"/>
-          <g fill="#000"><rect x="78" y="94.2" width="38" height="3.6"/><rect x="114" y="98.2" width="27" height="3.6"/><rect x="142" y="91.2" width="6.5" height="3.6"/><rect x="168" y="97.2" width="6.5" height="3.6"/><rect x="59.5" y="121" width="3.5" height="8"/><rect x="78" y="137.2" width="38" height="3.6"/><rect x="150" y="140.2" width="6.5" height="3.6"/></g>
-          <path d="M40 72.2L64 99.3M121 125.2L160 172" stroke="#000" stroke-width="2.6"/>
-        </mask>
-        <mask id="sp-m" maskUnits="userSpaceOnUse" x="36" y="36" width="156" height="138">
-        <g class="sp-m">
+      <defs><clipPath id="sp-cut"><path clip-rule="evenodd" d="M36 36H192V174H36ZM78 94.2h38v3.6h-38ZM114 98.2h27v3.6h-27ZM142 91.2h6.5v3.6h-6.5ZM168 97.2h6.5v3.6h-6.5ZM59.5 121h3.5v8h-3.5ZM78 137.2h38v3.6h-38ZM150 140.2h6.5v3.6h-6.5ZM39.03 73.06L63.03 100.16L64.97 98.44L40.97 71.34ZM120 126.03L159 172.83L161 171.17L122 124.37Z"/></clipPath></defs>
+      <g class="sp-logo" clip-path="url(#sp-cut)">
           <path class="m-house" pathLength="1" d="M47.75 163.3V72.5L113.5 45.5L179.75 72.5V163.3Z"/>
           <path class="m-ceil" pathLength="1" d="M47.75 72.5H179.75M141 57V48.5H149.5V61"/>
           <path class="m-l1" pathLength="1" d="M57 112V81H66.5A7.5 7.5 0 0 1 66.5 96H57M66.5 96H68A8 8 0 0 1 68 112H57"/>
@@ -319,10 +311,8 @@ body.has-bb #bb{display:block}
           <path class="m-l5" pathLength="1" d="M55.5 125H78.5M66.25 125V156.5"/>
           <ellipse class="m-l6" pathLength="1" cx="97" cy="139.75" rx="15" ry="14.75"/>
           <path class="m-l7" pathLength="1" d="M127.5 154.5V125H136A7 7 0 0 1 136 139H127.5M138.75 139A7.75 7.75 0 0 1 138.75 154.5H127.5"/>
-          <path class="m-l8" pathLength="1" d="M173 125H153V154.5H173M153 138H166"/>        </g>
-        <rect class="m-all" x="36" y="36" width="156" height="138" fill="#fff"/>
-      </mask></defs>
-      <g mask="url(#sp-m)"><g class="sp-logo" mask="url(#sp-cut)"><path class="f" d="M47.75 163.3V72.5L113.5 45.5L179.75 72.5V163.3Z"/><path class="f" d="M47.75 72.5H179.75"/><path class="f" d="M141 57V48.5H149.5V61"/><path d="M57 112V81H66.5A7.5 7.5 0 0 1 66.5 96H57M66.5 96H68A8 8 0 0 1 68 112H57"/><ellipse cx="97" cy="96.5" rx="15" ry="15.5"/><path d="M118 112V81H128.5A7.5 7.5 0 0 1 128.5 96M130 96L138.2 112.5"/><path d="M145 113.5V81M145 80.5L165 97M152 96.5L171 112.5M171 79V113.5"/><path d="M55.5 125H78.5M66.25 125V156.5"/><ellipse cx="97" cy="139.75" rx="15" ry="14.75"/><path d="M127.5 154.5V125H136A7 7 0 0 1 136 139H127.5M138.75 139A7.75 7.75 0 0 1 138.75 154.5H127.5"/><path d="M173 125H153V154.5H173M153 138H166"/></g></g>
+          <path class="m-l8" pathLength="1" d="M173 125H153V154.5H173M153 138H166"/>
+      </g>
     </svg>
   </div>
 </div>
