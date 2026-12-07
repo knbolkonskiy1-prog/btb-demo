@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0F0D0A">
+<meta name="color-scheme" content="dark">
+<title>BORN TO BE · Demo</title>
+<link rel="icon" href="img/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="image" href="img/rooftop-yoga.jpg">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;700&family=Unbounded:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0F0D0A;--sf:#1A1712;--sf2:#221E18;--ln:#2B261F;--tx:#F4EEE4;--tx2:#A89E8F;
+  --amb:#E5A954;--tq:#5ED3CC;--r:22px;--rc:14px;--ease:cubic-bezier(.2,.8,.2,1);
+  --st:calc(var(--tg-safe-area-inset-top,0px) + var(--tg-content-safe-area-inset-top,0px));
+  --sb:calc(var(--tg-safe-area-inset-bottom,0px) + var(--tg-content-safe-area-inset-bottom,0px));
+  --sl:calc(var(--tg-safe-area-inset-left,0px) + var(--tg-content-safe-area-inset-left,0px));
+  --sr:calc(var(--tg-safe-area-inset-right,0px) + var(--tg-content-safe-area-inset-right,0px));
+  --fh:'Unbounded',-apple-system,system-ui,sans-serif;
+  --fb:'Manrope',-apple-system,system-ui,'Segoe UI',Roboto,sans-serif;
+  --bbh:0px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--tx)}
+body{font:400 15px/1.45 var(--fb);-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;overflow-x:hidden;min-height:var(--tg-viewport-stable-height,100dvh)}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation;text-align:inherit}
+button:focus-visible,textarea:focus-visible{outline:2px solid var(--amb);outline-offset:2px}
+img{display:block;max-width:100%}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.press{transition:transform .22s var(--ease)}
+.press:active{transform:scale(.98)}
+
+/* ---------- splash ---------- */
+#splash{position:fixed;inset:0;z-index:100;background:var(--bg);display:flex;align-items:center;justify-content:center;transition:opacity .45s var(--ease)}
+#splash.out{opacity:0;pointer-events:none}
+#splash.gone{display:none}
+.sp-wrap{position:relative;width:150px;height:150px}
+.sp-glow{position:absolute;inset:-60px;border-radius:50%;background:radial-gradient(circle,rgba(229,169,84,.38) 0,rgba(229,169,84,.12) 38%,rgba(229,169,84,0) 68%);opacity:0;animation:glow 1.1s .45s ease-in-out 2 both}
+.sp-wrap svg{position:relative;width:150px;height:150px}
+.sp-house{fill:none;stroke:var(--tx);stroke-width:4;stroke-linejoin:miter;stroke-dasharray:400;stroke-dashoffset:400;animation:draw .7s .1s var(--ease) forwards}
+.sp-cut{stroke:var(--bg);stroke-width:5}
+.sp-text{fill:var(--tx);font:600 17px var(--fh);letter-spacing:.06em;opacity:0;animation:fade .4s .75s var(--ease) forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes fade{to{opacity:1}}
+@keyframes glow{0%,100%{opacity:0;transform:scale(1)}50%{opacity:1;transform:scale(1.04)}}
+
+/* ---------- header ---------- */
+#app{max-width:480px;margin:0 auto;padding-left:var(--sl);padding-right:var(--sr)}
+.hdr{position:sticky;top:0;z-index:20;padding:calc(var(--st) + 10px) 16px 10px;background:rgba(15,13,10,.88);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.hrow{display:flex;align-items:center;gap:10px}
+.hback{display:none;width:36px;height:36px;border-radius:999px;background:var(--sf);align-items:center;justify-content:center}
+body.web .hback.on{display:flex}
+.brand{display:flex;align-items:center;gap:9px}
+.brand svg{width:28px;height:28px}
+.brand b{display:block;font:600 13px/1.1 var(--fh);letter-spacing:.06em;text-transform:uppercase}
+.brand small{display:block;font-size:11px;color:var(--tx2);letter-spacing:.04em;margin-top:2px}
+.lang{display:flex;background:var(--sf);border:1px solid var(--ln);border-radius:999px;padding:2px;margin-left:6px}
+.lang button{font:700 11px/1 var(--fb);letter-spacing:.06em;padding:7px 10px;border-radius:999px;color:var(--tx2);transition:background .22s var(--ease),color .22s var(--ease)}
+.lang button.on{background:var(--tx);color:var(--bg)}
+.seg{position:relative;display:grid;grid-template-columns:repeat(3,1fr);margin-top:12px;background:var(--sf);border:1px solid var(--ln);border-radius:999px;padding:3px}
+.seg .pill{position:absolute;top:3px;bottom:3px;left:3px;width:calc((100% - 6px)/3);border-radius:999px;background:var(--amb);transform:translateX(calc(var(--i,0)*100%));transition:transform .22s var(--ease)}
+.seg button{position:relative;z-index:1;text-align:center;padding:9px 4px;font-weight:700;font-size:13px;color:var(--tx2);transition:color .22s var(--ease)}
+.seg button.on{color:var(--bg)}
+
+/* ---------- screens ---------- */
+main{padding:4px 16px calc(var(--sb) + var(--bbh) + 28px)}
+.screen{display:none}
+.screen.is-active{display:block}
+.screen.enter{animation:scr .22s var(--ease)}
+@keyframes scr{from{opacity:0;transform:translateY(8px)}}
+h2.sec{font:600 17px/1.25 var(--fh);margin:28px 0 12px}
+.lbl{font:600 11px/1 var(--fh);letter-spacing:.06em;text-transform:uppercase;color:var(--tx2)}
+.muted{color:var(--tx2)}
+
+/* photo cards */
+.ph{position:relative;overflow:hidden;border-radius:var(--r);background:var(--sf)}
+.ph img{width:100%;height:100%;object-fit:cover}
+.ph::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(15,13,10,0) 35%,rgba(15,13,10,.85) 100%);pointer-events:none}
+.ph .ov{position:absolute;left:18px;right:18px;bottom:16px;z-index:1}
+
+/* hero */
+.hero{aspect-ratio:1/1;margin-top:6px}
+.hero img{object-position:50% 20%;animation:kb 12s ease-in-out infinite alternate}
+@keyframes kb{from{transform:scale(1)}to{transform:scale(1.06)}}
+.hero h1{font:600 28px/1.1 var(--fh);margin-top:8px}
+.hero p{margin-top:8px;color:var(--tx);opacity:.85;font-size:15px}
+
+/* now */
+.now{display:flex;gap:14px;align-items:center;width:100%;margin-top:14px;padding:14px 16px;background:var(--sf);border:1px solid var(--ln);border-radius:var(--r)}
+.now .tm{font:600 17px/1 var(--fh)}
+.now .meta{flex:1;min-width:0}
+.now .t{font-weight:700;font-size:15px;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dot{position:relative;display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--amb);margin-right:8px;vertical-align:1px}
+.dot::after{content:"";position:absolute;inset:0;border-radius:50%;background:var(--amb);animation:pulse 1.6s ease-out infinite}
+@keyframes pulse{from{transform:scale(1);opacity:.7}to{transform:scale(3);opacity:0}}
+.bar{height:3px;border-radius:3px;background:var(--ln);margin-top:10px;overflow:hidden}
+.bar i{display:block;height:100%;width:100%;background:var(--amb);border-radius:3px;transform-origin:left;transform:scaleX(var(--p,0))}
+
+/* next */
+.next{display:block;width:100%;aspect-ratio:4/3.2;margin-top:12px}
+.next h3{font:600 22px/1.15 var(--fh);margin-top:8px}
+.next p{margin-top:6px;font-size:13px;color:var(--tx);opacity:.85}
+.chipx{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.04em;background:rgba(15,13,10,.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:var(--tx)}
+.chipx.amb{background:var(--amb);color:var(--bg)}
+
+/* days */
+.days{position:relative;display:grid;grid-template-columns:repeat(7,1fr);background:var(--sf);border:1px solid var(--ln);border-radius:var(--r);padding:4px}
+.days .pill{position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px)/7);border-radius:18px;background:var(--amb);transform:translateX(calc(var(--i,1)*100%));transition:transform .22s var(--ease)}
+.days button{position:relative;z-index:1;text-align:center;padding:8px 0;color:var(--tx2);transition:color .22s var(--ease)}
+.days button span{display:block;font-size:11px;font-weight:700}
+.days button b{display:block;font:600 15px/1.2 var(--fh);margin-top:2px;color:var(--tx)}
+.days button.on,.days button.on b{color:var(--bg)}
+
+/* chips */
+.chips{display:flex;gap:8px;margin:12px 0 6px;overflow-x:auto;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;padding:8px 14px;border-radius:var(--rc);border:1px solid var(--ln);background:var(--sf);font-weight:700;font-size:13px;color:var(--tx2);transition:background .22s var(--ease),color .22s var(--ease),border-color .22s var(--ease)}
+.chips button.on{background:var(--tx);border-color:var(--tx);color:var(--bg)}
+
+/* feed */
+.feed{list-style:none}
+.ev{border-bottom:1px solid var(--ln);animation:rise .3s var(--ease) backwards;animation-delay:calc(var(--n,0)*30ms)}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}}
+.ev .main{display:flex;gap:14px;width:100%;padding:16px 0;align-items:flex-start}
+.ev.is-past .main{opacity:.55}
+.ev .tm{width:58px;flex:none}
+.ev .tm b{display:block;font:600 17px/1 var(--fh)}
+.ev .tm small{display:block;font-size:11px;color:var(--tx2);margin-top:6px}
+.ev .body{flex:1;min-width:0}
+.ev .ttl{font-weight:700;font-size:15px;line-height:1.3}
+.ev .sub{font-size:13px;color:var(--tx2);margin-top:3px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tag{display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border-radius:999px;font-size:11px;font-weight:700;border:1px solid var(--ln);color:var(--tx2)}
+.tag.reg{border-color:var(--tq);color:var(--tq)}
+.tag.live{border-color:var(--amb);color:var(--amb)}
+.tag svg.i{width:12px;height:12px}
+.pop{animation:pop .32s var(--ease) both}
+@keyframes pop{from{opacity:0;transform:scale(.9)}}
+.ev .thumb{width:80px;height:80px;border-radius:16px;overflow:hidden;flex:none;background:var(--sf)}
+.ev .thumb img{width:100%;height:100%;object-fit:cover}
+.ratebtn{display:inline-flex;align-items:center;gap:6px;margin:-6px 0 16px 72px;padding:8px 14px;border-radius:999px;background:var(--sf);border:1px solid var(--amb);color:var(--amb);font-weight:700;font-size:13px}
+.ratebtn svg.i{width:15px;height:15px}
+.empty{text-align:center;padding:36px 18px;background:var(--sf);border:1px solid var(--ln);border-radius:var(--r);margin-top:10px}
+.empty h3{font:600 17px/1.3 var(--fh)}
+.empty p{color:var(--tx2);margin-top:8px;font-size:13px}
+.btn2{display:inline-flex;align-items:center;justify-content:center;gap:8px;margin-top:16px;padding:12px 18px;border-radius:999px;background:var(--tx);color:var(--bg);font-weight:700;font-size:14px}
+
+/* event screen */
+.evhero{aspect-ratio:4/3.4;margin-top:6px}
+.evhero h1{font:600 22px/1.2 var(--fh);margin-top:10px}
+.evhero .s{font-size:13px;opacity:.85;margin-top:6px}
+.evhero .st{position:absolute;top:14px;left:14px;z-index:1}
+.facts{margin-top:14px;background:var(--sf);border:1px solid var(--ln);border-radius:var(--r);padding:4px 16px}
+.fact{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--ln)}
+.fact:last-child{border-bottom:0}
+.fact svg.i{color:var(--amb)}
+.fact span{font-size:13px;color:var(--tx2);width:78px;flex:none}
+.fact b{font-weight:700;font-size:14px}
+.desc{margin-top:14px;color:var(--tx);opacity:.9}
+.lnk{display:inline-flex;align-items:center;gap:8px;margin-top:14px;padding:9px 14px;border-radius:999px;border:1px solid var(--ln);font-size:13px;font-weight:700;color:var(--tx2)}
+.lnk svg.i{width:16px;height:16px}
+.after{margin-top:8px;scroll-margin-top:calc(var(--st) + 120px)}
+.after .lead{color:var(--tx2);font-size:13px;margin:-6px 0 12px}
+.acard{display:flex;gap:14px;align-items:center;width:100%;padding:14px;background:var(--sf);border:1px solid var(--ln);border-radius:var(--r);margin-bottom:10px}
+.acard .ic{width:48px;height:48px;border-radius:16px;background:var(--sf2);display:flex;align-items:center;justify-content:center;color:var(--amb);flex:none}
+.acard .ic svg.i{width:22px;height:22px}
+.acard .tx{flex:1;min-width:0}
+.acard .tx b{display:block;font-weight:700;font-size:15px}
+.acard .tx small{display:block;font-size:13px;color:var(--tx2);margin-top:2px}
+.acard .chev{color:var(--tx2)}
+.cafe{display:block;width:100%;aspect-ratio:16/10;margin-bottom:10px}
+.cafe img{object-position:50% 60%}
+.cafe .ov b{display:block;font:600 17px/1.2 var(--fh);margin-top:8px}
+.cafe .ov small{display:block;font-size:13px;opacity:.85;margin-top:4px}
+.cafe .ill{position:absolute;top:12px;right:12px;z-index:1;font-size:10px;padding:3px 8px;border-radius:999px;background:rgba(15,13,10,.6);color:var(--tx2)}
+.stay-cta{background:var(--amb);border-color:var(--amb);color:var(--bg)}
+.stay-cta .ic{background:rgba(15,13,10,.12);color:var(--bg)}
+.stay-cta .tx small,.stay-cta .chev{color:rgba(15,13,10,.7)}
+
+/* stay */
+.gal{position:relative;margin-top:6px}
+.gtrack{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;border-radius:var(--r);scrollbar-width:none;overscroll-behavior-x:contain}
+.gtrack::-webkit-scrollbar{display:none}
+.gslide{flex:0 0 100%;scroll-snap-align:center;aspect-ratio:4/4.3;border-radius:0}
+.water{position:absolute;inset:0;z-index:1;pointer-events:none;mix-blend-mode:screen;opacity:.15}
+.water i{position:absolute;width:70%;height:50%;border-radius:50%;background:radial-gradient(closest-side,var(--tq),rgba(94,211,204,0));animation:drift 9s ease-in-out infinite alternate}
+.water i:nth-child(1){left:-10%;top:45%}
+.water i:nth-child(2){right:-15%;top:60%;animation-duration:11s;animation-delay:-4s}
+@keyframes drift{from{transform:translate(0,0)}to{transform:translate(18%,-12%)}}
+.gdots{position:absolute;left:0;right:0;bottom:14px;z-index:2;display:flex;justify-content:center;gap:6px}
+.gdots i{width:6px;height:6px;border-radius:999px;background:rgba(244,238,228,.45);transition:width .22s var(--ease),background .22s var(--ease)}
+.gdots i.on{width:18px;background:var(--tx)}
+.stitle{font:600 22px/1.2 var(--fh);margin-top:20px}
+.ssub{color:var(--tx2);margin-top:8px}
+.comm{margin-top:18px;padding:16px;border:1.5px solid var(--tq);border-radius:var(--r);display:flex;gap:14px;align-items:center;background:rgba(94,211,204,.05)}
+.comm .ic{color:var(--tq)}
+.comm .ic svg.i{width:26px;height:26px}
+.comm .tx{flex:1}
+.comm .tx b{display:block;font-weight:700;color:var(--tq)}
+.comm .tx small{display:block;font-size:13px;color:var(--tx2);margin-top:2px}
+.comm .val{font:600 17px/1 var(--fh);color:var(--tq);text-align:right;max-width:40%}
+.comm .val.sm{font:700 13px/1.3 var(--fb)}
+.fmt{display:flex;gap:14px;align-items:center;padding:16px 0;border-bottom:1px solid var(--ln)}
+.fmt:last-child{border-bottom:0}
+.fmt .code{width:56px;height:56px;border-radius:16px;background:var(--sf);border:1px solid var(--ln);display:flex;align-items:center;justify-content:center;font:600 13px/1 var(--fh);color:var(--tq);flex:none}
+.fmt .tx{flex:1;min-width:0}
+.fmt .tx b{display:block;font-weight:700}
+.fmt .tx small{display:block;font-size:13px;color:var(--tx2);margin-top:2px}
+.fmt .pr{font-size:13px;color:var(--tx2);text-align:right;flex:none;max-width:34%}
+.fmt .pr.v{font:600 15px var(--fh);color:var(--tx)}
+
+/* mine */
+.mtitle{font:600 22px/1.2 var(--fh);margin-top:14px}
+.mrow{display:flex;gap:14px;align-items:center;width:100%;padding:14px 0;border-bottom:1px solid var(--ln)}
+.mrow .tm{font:600 17px/1 var(--fh);width:58px;flex:none}
+.mrow .tx{flex:1;min-width:0}
+.mrow .tx b{display:block;font-weight:700}
+.mrow .tx small{display:block;font-size:13px;color:var(--tx2);margin-top:2px}
+.stamps{margin-top:24px;padding:20px 18px;border-radius:var(--r);background:radial-gradient(120% 90% at 100% 0,rgba(229,169,84,.14),rgba(229,169,84,0) 60%),var(--sf);border:1px solid var(--ln)}
+.stamps h3{font:600 17px/1.2 var(--fh);margin-top:8px}
+.srow{display:flex;justify-content:space-between;gap:8px;margin:18px 0 14px}
+.stamp{position:relative;width:52px;height:52px;border-radius:50%;border:1.5px dashed #4a4136;display:flex;align-items:center;justify-content:center;color:var(--bg)}
+.stamp.f{border:0;background:var(--amb)}
+.stamp.f svg.i{width:24px;height:24px}
+.stamp.drop{animation:drop .6s .35s cubic-bezier(.3,1.4,.5,1) backwards}
+@keyframes drop{0%{opacity:0;transform:translateY(-40px) scale(1.4)}55%{opacity:1;transform:translateY(0) scale(.9)}100%{transform:scale(1)}}
+.scap{font-weight:700}
+.scap.late{animation:fade .3s .9s var(--ease) both;opacity:0}
+.scap .big{display:block;font:600 20px/1.2 var(--fh);color:var(--amb)}
+.scap small{display:block;font-weight:400;font-size:13px;color:var(--tx2);margin-top:2px}
+.reset{display:block;margin:34px auto 0;padding:8px 12px;font-size:11px;color:#6d6457;letter-spacing:.04em}
+
+/* modal */
+#modal{position:fixed;left:0;right:0;top:0;height:var(--tg-viewport-height,100dvh);z-index:60;display:none}
+#modal.open{display:block}
+.mbg{position:absolute;inset:0;background:rgba(0,0,0,.6);animation:fade .22s var(--ease) both;opacity:0}
+.sheet{position:absolute;left:0;right:0;bottom:0;max-width:480px;margin:0 auto;max-height:100%;overflow-y:auto;background:var(--sf);border-radius:26px 26px 0 0;border-top:1px solid var(--ln);padding:12px 20px calc(var(--sb) + 22px);animation:up .28s var(--ease)}
+@keyframes up{from{transform:translateY(100%)}}
+#modal.drawn .sheet,#modal.drawn .mbg,#modal.drawn .poster{animation:none;opacity:1}
+.grab{width:40px;height:4px;border-radius:4px;background:var(--ln);margin:0 auto 16px}
+.sheet h3{font:600 20px/1.2 var(--fh)}
+.sheet .s{color:var(--tx2);margin-top:6px;font-size:13px}
+.stars{display:flex;gap:6px;margin:20px 0 6px}
+.stars button{width:52px;height:52px;display:flex;align-items:center;justify-content:center;color:#5a5044;transition:color .15s,transform .22s var(--ease)}
+.stars button svg.i{width:36px;height:36px}
+.stars button.on{color:var(--amb)}
+.stars button.on svg.i{fill:var(--amb)}
+.res{margin-top:14px;animation:rise .25s var(--ease)}
+.res b{display:block;font-weight:700;font-size:16px}
+.res p{color:var(--tx2);font-size:13px;margin-top:4px}
+.res textarea{width:100%;min-height:90px;margin-top:12px;padding:12px 14px;border-radius:16px;border:1px solid var(--ln);background:var(--bg);color:var(--tx);font:400 15px/1.4 var(--fb);resize:none}
+.res textarea::placeholder{color:#6d6457}
+.btnA{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:14px;padding:15px;border-radius:14px;background:var(--amb);color:var(--bg);font-weight:700;font-size:15px}
+.xbtn{position:absolute;top:calc(var(--st) + 14px);right:calc(var(--sr) + 14px);z-index:2;width:42px;height:42px;border-radius:999px;background:rgba(26,23,18,.85);display:flex;align-items:center;justify-content:center}
+.poster{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:calc(var(--st) + 66px) 16px calc(var(--sb) + 24px);background:rgba(15,13,10,.96);animation:fade .22s var(--ease) both;opacity:0}
+.poster img{max-height:100%;max-width:100%;width:auto;border-radius:16px;object-fit:contain}
+
+/* web fallback bottom bar */
+#bb{position:fixed;left:0;right:0;bottom:0;z-index:30;display:none;padding:12px 16px calc(var(--sb) + 14px);background:linear-gradient(180deg,rgba(15,13,10,0),var(--bg) 30%)}
+body.has-bb #bb{display:block}
+#bb .in{max-width:448px;margin:0 auto;display:flex;flex-direction:column;gap:8px}
+#bb button{width:100%;padding:15px;border-radius:14px;font-weight:700;font-size:15px;text-align:center;transition:transform .22s var(--ease),opacity .2s}
+#bb button:active{transform:scale(.98)}
+#bbMain{background:var(--amb);color:var(--bg)}
+#bbMain.tq{background:var(--tq)}
+#bbMain.load{opacity:.7;pointer-events:none}
+#bbSec{background:var(--sf);color:var(--tx);border:1px solid var(--ln)}
+#bbSec[hidden]{display:none}
+
+/* toast */
+#toast{position:fixed;left:16px;right:16px;bottom:calc(var(--sb) + var(--bbh) + 18px);z-index:80;max-width:448px;margin:0 auto;padding:13px 16px;border-radius:16px;background:var(--tx);color:var(--bg);font-weight:700;font-size:14px;display:flex;gap:10px;align-items:center;opacity:0;transform:translateY(10px);pointer-events:none;transition:opacity .22s var(--ease),transform .22s var(--ease)}
+#toast.on{opacity:1;transform:none}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;animation-delay:0s!important;transition-duration:.01ms!important}
+  .sp-house{stroke-dashoffset:0}.sp-text{opacity:1}
+}
+</style>
+</head>
+<body>
+<!-- Заставка видна сразу из разметки, без ожидания JS и шрифтов -->
+<div id="splash" aria-hidden="true">
+  <div class="sp-wrap">
+    <div class="sp-glow"></div>
+    <svg viewBox="0 0 120 120">
+      <path class="sp-house" d="M14 112V48L60 14L88 34.7V22H96V40.6L106 48V112Z"/>
+      <line class="sp-cut" x1="6" y1="56" x2="24" y2="74"/>
+      <line class="sp-cut" x1="96" y1="94" x2="114" y2="112"/>
+      <text class="sp-text" x="60" y="71" text-anchor="middle">BORN</text>
+      <text class="sp-text" x="60" y="95" text-anchor="middle">TO BE</text>
+    </svg>
+  </div>
+</div>
+<script>try{if(sessionStorage.getItem('btb-splash'))document.getElementById('splash').className='gone'}catch(e){}</script>
+
+<div id="app">
+  <header class="hdr">
+    <div class="hrow">
+      <button class="hback press" id="hback" data-act="back"></button>
+      <div class="brand">
+        <svg viewBox="0 0 120 120" aria-hidden="true"><path d="M14 112V48L60 14L88 34.7V22H96V40.6L106 48V112Z" fill="none" stroke="#F4EEE4" stroke-width="7"/></svg>
+        <div><b>Born to be</b><small id="demoLbl">Demo concept</small></div>
+      </div>
+      <div class="lang" role="group" aria-label="Language">
+        <button data-act="lang" data-v="ru">RU</button><button data-act="lang" data-v="en">EN</button>
+      </div>
+    </div>
+    <nav class="seg" id="tabs">
+      <span class="pill"></span>
+      <button data-act="tab" data-v="home"></button><button data-act="tab" data-v="stay"></button><button data-act="tab" data-v="mine"></button>
+    </nav>
+  </header>
+  <main>
+    <section class="screen" data-screen="home"></section>
+    <section class="screen" data-screen="event"></section>
+    <section class="screen" data-screen="stay"></section>
+    <section class="screen" data-screen="mine"></section>
+  </main>
+</div>
+<div id="modal"></div>
+<div id="bb"><div class="in"><button id="bbMain"></button><button id="bbSec" hidden></button></div></div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ============ Настройки: правятся за минуту перед встречей ============ */
+const CONFIG = {
+  demoNow: '2026-12-08T14:30:00+08:00',
+  bookingLink: 'https://t.me/borntobe_booking',
+  massageLink: 'https://t.me/borntobe_partner',
+  googleReviewUrl: '',          // пусто → кнопка «Оставить отзыв» показывает тост
+  prices: { standard: '', br1: '', br2: '' },  // пусто → «Цена по запросу»
+  communityDiscount: '',        // напр. '15' → «−15%»
+  cafePerk: '',                 // напр. 'Кофе −20%'
+  stampsStart: 4
+};
+
+/* ============ Telegram ============ */
+const tg = window.Telegram && window.Telegram.WebApp;
+const inTG = !!(tg && tg.initData);
+const can = v => inTG && tg.isVersionAtLeast(v);
+if (inTG) {
+  tg.ready(); tg.expand();
+  if (can('6.1')) { tg.setHeaderColor('#0F0D0A'); tg.setBackgroundColor('#0F0D0A'); }
+  if (can('7.10')) tg.setBottomBarColor('#0F0D0A');
+  if (can('7.7')) tg.disableVerticalSwipes();
+  // fullscreen только на телефонах: на десктопе он мешает
+  if (can('8.0') && (tg.platform === 'ios' || tg.platform === 'android')) tg.requestFullscreen();
+} else document.body.classList.add('web');
+
+const hap = {
+  sel: () => can('6.1') && tg.HapticFeedback.selectionChanged(),
+  light: () => can('6.1') && tg.HapticFeedback.impactOccurred('light'),
+  heavy: () => can('6.1') && tg.HapticFeedback.impactOccurred('heavy'),
+  ok: () => can('6.1') && tg.HapticFeedback.notificationOccurred('success')
+};
+const openTg = url => { if (inTG) tg.openTelegramLink(url); else window.open(url, '_blank', 'noopener'); };
+
+/* ============ Данные (раздел 4) ============ */
+const NOW = (() => { const m = /T(\d{2}):(\d{2})/.exec(CONFIG.demoNow); return m ? m[1] * 60 + +m[2] : 870; })();
+const toMin = s => { const [h, m] = s.split(':'); return h * 60 + +m; };
+
+const PLACES = {
+  rooftop: { ru: 'Крыша', en: 'Rooftop' },
+  'cafe-sofa': { ru: 'Кафе, диванная зона', en: 'Café sofa area' },
+  cafe: { ru: 'Кафе', en: 'Café' }
+};
+
+const EVENTS = [
+  { id: 'techno-stretching', start: '10:30', end: '12:00', cat: 'body', place: 'rooftop',
+    host: { ru: 'Катя', en: 'Kate' },
+    title: { ru: 'Techno Stretching', en: 'Techno Stretching' },
+    sub: { ru: 'Растяжка под электронику', en: 'Stretching to electronic music' },
+    desc: { ru: 'Мягкая растяжка в ритме электронной музыки на деревянной крыше комплекса.', en: 'Gentle stretching to an electronic beat on the wooden rooftop.' } },
+  { id: 'mastermind', start: '11:00', end: '13:00', cat: 'meet', place: 'cafe-sofa',
+    host: { ru: 'Татьяна Сиренко', en: 'Tatiana Sirenko' },
+    title: { ru: 'Мастермайнд 2.0', en: 'Mastermind 2.0' },
+    sub: { ru: 'Открытая групповая терапия', en: 'Open group therapy (in Russian)' },
+    desc: { ru: 'Открытый круг в диванной зоне кафе: делимся запросами и ищем решения вместе.', en: 'An open circle in the café sofa area: share what’s on your mind and find answers together. Held in Russian.' } },
+  { id: 'functional-training', start: '12:30', end: '13:30', cat: 'body', place: 'rooftop',
+    host: { ru: 'Элиза', en: 'Eliza' },
+    title: { ru: 'Функциональная тренировка', en: 'Functional Training' },
+    sub: { ru: 'Тренировка на всё тело', en: 'Full-body workout' },
+    desc: { ru: 'Тренировка на всё тело на крыше с видом на черепичные крыши.', en: 'A full-body session on the rooftop overlooking the tiled roofs.' } },
+  { id: 'stretching-mobility', start: '13:40', end: '15:00', cat: 'body', place: 'rooftop',
+    host: { ru: 'Элиза', en: 'Eliza' },
+    title: { ru: 'Растяжка и мобильность', en: 'Stretching & Mobility' },
+    sub: { ru: 'Гибкость и подвижность суставов', en: 'Flexibility and joint mobility' },
+    desc: { ru: 'Растяжка и работа с подвижностью суставов — спокойно и в своём темпе.', en: 'Stretching and joint mobility work — calm and at your own pace.' } },
+  { id: 'body-remembers', start: '15:30', end: '17:00', cat: 'meet', place: 'rooftop',
+    host: { ru: 'Дмитрий Мамонтов', en: 'Dmitry Mamontov' },
+    title: { ru: 'Тело помнит всё', en: 'The Body Remembers Everything' },
+    sub: { ru: 'Психосоматический мастер-класс', en: 'Psychosomatic workshop' },
+    desc: { ru: 'Психосоматический мастер-класс: как тело хранит опыт и эмоции и как с этим работать.', en: 'A psychosomatic workshop on how the body stores experience and emotion — and how to work with it.' } },
+  { id: 'holistic-health', start: '17:30', end: '19:00', cat: 'body', place: 'rooftop',
+    host: { ru: 'Абдусалам Анасов', en: 'Abdusalam Anasov' },
+    title: { ru: 'Висцеральная терапия и целостное здоровье', en: 'Visceral Therapy & Holistic Health' },
+    sub: { ru: 'Практика и разговор о здоровье', en: 'Practice and a talk on health' },
+    desc: { ru: 'Висцеральная терапия и разговор о целостном здоровье: как связаны тело и самочувствие.', en: 'Visceral therapy and a conversation about holistic health and how body and wellbeing connect.' } },
+  { id: 'movie-eat-pray-love', start: '19:30', end: null, cat: 'cinema', place: 'cafe',
+    host: null, noPhoto: true,
+    title: { ru: 'Киноужин: «Ешь, молись, люби»', en: 'Movie dinner: Eat Pray Love' },
+    sub: { ru: 'Фильм 2010 года', en: '2010 film' },
+    desc: { ru: 'Вечер кино в кафе: ужин и фильм «Ешь, молись, люби» (2010) — история, которая во многом происходит на Бали.', en: 'Movie night at the café: dinner and Eat Pray Love (2010) — a story largely set in Bali.' } }
+];
+const EV = Object.fromEntries(EVENTS.map(e => [e.id, e]));
+const evState = e => toMin(e.start) > NOW ? 'next' : (e.end && toMin(e.end) > NOW ? 'live' : 'past');
+const thumbOf = e => e.noPhoto ? `img/events/${e.id}-poster.jpg` : `img/events/${e.id}.jpg`;
+const photoOf = e => e.noPhoto ? 'img/pool-evening.jpg' : `img/events/${e.id}.jpg`; // чужой постер фильма — только миниатюрой
+
+const plural = (n, a, b, c) => { const m10 = n % 10, m100 = n % 100; return m10 === 1 && m100 !== 11 ? a : m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14) ? b : c; };
+
+const I18N = {
+  ru: {
+    tabs: { home: 'Сегодня', stay: 'Жильё', mine: 'Мои' }, back: 'Назад',
+    heroDate: 'Вторник, 8 декабря', heroSub: n => `${n} ${plural(n, 'событие', 'события', 'событий')} сегодня · вход свободный`,
+    nowLbl: 'Идёт сейчас', nextLbl: 'Далее', left: n => `ещё ${n} мин`,
+    inT: m => 'через ' + (m >= 60 ? `${Math.floor(m / 60)} ч` + (m % 60 ? ` ${m % 60} мин` : '') : `${m} мин`),
+    schedule: 'Расписание', days: ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'],
+    cats: { all: 'Все', body: 'Тело', meet: 'Встречи', cinema: 'Кино' },
+    past: 'Прошло', live: 'Идёт сейчас', reg: 'Вы записаны', howWas: 'Как прошло?', rated: n => `Ваша оценка: ${n} из 5`,
+    soonT: 'Расписание скоро', soonD: 'Собираем события на этот день. А пока — посмотрите, что сегодня.', toToday: 'К сегодняшнему дню',
+    emptyCat: 'В этой категории сегодня ничего нет',
+    when: 'Когда', where: 'Где', host: 'Ведущий', entry: 'Вход', entryV: 'Свободный · донат приветствуется', date: 'Вт, 8 декабря',
+    poster: 'Афиша ведущего', signup: 'Записаться', join: 'Присоединиться', signed: 'Вы записаны ✓', addCal: 'Добавить в календарь', rateIt: 'Оценить событие',
+    tRemind: 'Напомним в Telegram за час', tCal: 'Событие добавлено в календарь',
+    after: 'После занятия', afterD: 'Пусть хорошее состояние продлится',
+    massT: 'Массаж', massD: 'Восстановление после практики',
+    cafeBadge: 'Бонус участникам', cafeT: 'Кафе BORN TO BE', cafeFb: 'Специальное предложение для участников', cafeToast: 'Покажите этот экран в кафе', illus: 'Иллюстрация',
+    stayT: 'Остаться у нас', stayD: 'Номера и апартаменты прямо в комплексе',
+    sTitle: 'Живите там, где всё происходит', sSub: 'Йога на крыше, бассейн и кафе — всё в одном комплексе на Бали.',
+    comm: 'Цена для гостей комьюнити', commD: 'для тех, кто был на событии', commFb: 'Спецусловия для гостей',
+    formats: 'Форматы', fmts: { standard: ['Стандарт', 'Номер для спокойного отдыха'], br1: ['1BR', 'Апартаменты с отдельной спальней'], br2: ['2BR', 'Две спальни — для семьи или друзей'] },
+    priceReq: 'Цена по запросу', book: 'Забронировать',
+    mTitle: 'Мои записи', mToday: 'Сегодня, 8 декабря', mEmpty: 'Пока нет записей', mEmptyD: 'Выберите событие на сегодня — запись в одно касание.', toSched: 'Смотреть расписание',
+    card: 'Карта гостя', cardT: '5 визитов — кофе в подарок',
+    sLeft: n => `Ещё ${n} ${plural(n, 'визит', 'визита', 'визитов')} — кофе в подарок`, sLeftD: 'Штамп ставится за каждую запись',
+    sDone: 'Кофе в подарок!', sDoneD: 'Покажите карту в кафе',
+    reset: 'Сбросить демо', tReset: 'Демо сброшено',
+    rateT: 'Как прошло?', rThanks: 'Спасибо! Поделитесь в Google Maps', rThanksD: 'Отзывы помогают новым гостям найти BORN TO BE.',
+    gBtn: 'Оставить отзыв в Google', tGoogle: 'Здесь откроется ваша страница в Google Maps',
+    improve: 'Что улучшить?', improvePh: 'Пара слов для команды', send: 'Отправить команде', tSent: 'Спасибо! Передали команде',
+    close: 'Закрыть', star: n => `${n} из 5`
+  },
+  en: {
+    tabs: { home: 'Today', stay: 'Stay', mine: 'Mine' }, back: 'Back',
+    heroDate: 'Tuesday, December 8', heroSub: n => `${n} events today · free entry`,
+    nowLbl: 'Happening now', nextLbl: 'Up next', left: n => `${n} min left`,
+    inT: m => 'in ' + (m >= 60 ? `${Math.floor(m / 60)} h` + (m % 60 ? ` ${m % 60} min` : '') : `${m} min`),
+    schedule: 'Schedule', days: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+    cats: { all: 'All', body: 'Body', meet: 'Meetups', cinema: 'Cinema' },
+    past: 'Ended', live: 'Live now', reg: 'You’re in', howWas: 'How was it?', rated: n => `Your rating: ${n} of 5`,
+    soonT: 'Schedule coming soon', soonD: 'We’re putting this day together. Meanwhile, see what’s on today.', toToday: 'Back to today',
+    emptyCat: 'Nothing in this category today',
+    when: 'When', where: 'Where', host: 'Host', entry: 'Entry', entryV: 'Free · donations welcome', date: 'Tue, Dec 8',
+    poster: 'Host’s poster', signup: 'Sign up', join: 'Join now', signed: 'You’re in ✓', addCal: 'Add to calendar', rateIt: 'Rate this event',
+    tRemind: 'We’ll remind you in Telegram an hour before', tCal: 'Added to your calendar',
+    after: 'After the session', afterD: 'Make the good feeling last',
+    massT: 'Massage', massD: 'Recovery after practice',
+    cafeBadge: 'Perk for participants', cafeT: 'BORN TO BE Café', cafeFb: 'Special offer for participants', cafeToast: 'Show this screen at the café', illus: 'Illustration',
+    stayT: 'Stay with us', stayD: 'Rooms and apartments right in the complex',
+    sTitle: 'Live where it all happens', sSub: 'Rooftop yoga, a pool and a café — all in one place in Bali.',
+    comm: 'Community guest rate', commD: 'for those who joined an event', commFb: 'Special terms for guests',
+    formats: 'Options', fmts: { standard: ['Standard', 'A calm room to rest'], br1: ['1BR', 'Apartment with a separate bedroom'], br2: ['2BR', 'Two bedrooms — for family or friends'] },
+    priceReq: 'Price on request', book: 'Book a stay',
+    mTitle: 'My bookings', mToday: 'Today, December 8', mEmpty: 'No bookings yet', mEmptyD: 'Pick an event for today — one tap to sign up.', toSched: 'See schedule',
+    card: 'Guest card', cardT: '5 visits — a coffee on us',
+    sLeft: n => `${n} more ${n === 1 ? 'visit' : 'visits'} — free coffee`, sLeftD: 'You get a stamp for every sign-up',
+    sDone: 'Free coffee!', sDoneD: 'Show this card at the café',
+    reset: 'Reset demo', tReset: 'Demo reset',
+    rateT: 'How was it?', rThanks: 'Thank you! Share it on Google Maps', rThanksD: 'Reviews help new guests find BORN TO BE.',
+    gBtn: 'Leave a Google review', tGoogle: 'Your Google Maps page will open here',
+    improve: 'What could be better?', improvePh: 'A few words for the team', send: 'Send to the team', tSent: 'Thanks! Sent to the team',
+    close: 'Close', star: n => `${n} of 5`
+  }
+};
+
+/* ============ Состояние ============ */
+const KEY = 'btb-demo-v1';
+const fresh = () => ({ lang: 'ru', registered: [], stamps: CONFIG.stampsStart, rated: {}, stampAnim: false });
+let S = fresh();
+try { const s = JSON.parse(localStorage.getItem(KEY)); if (s) S = Object.assign(fresh(), s); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+const T = () => I18N[S.lang];
+const L = o => o ? o[S.lang] : '';
+
+let screen = 'home', params = {}, hist = [], modal = null, day = 1, cat = 'all', justReg = null;
+
+/* ============ Иконки (stroke 1.75) ============ */
+const P = {
+  back: '<path d="M15 5l-7 7 7 7"/>', chev: '<path d="M9 5l7 7-7 7"/>',
+  clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+  pin: '<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0113 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>',
+  user: '<circle cx="12" cy="8" r="3.6"/><path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5"/>',
+  ticket: '<path d="M4 8a2 2 0 002-2h12a2 2 0 002 2v2a2 2 0 000 4v2a2 2 0 00-2 2H6a2 2 0 00-2-2v-2a2 2 0 000-4z"/><path d="M14 6v12" stroke-dasharray="2 2"/>',
+  check: '<path d="M5 12.5l4.2 4.2L19 7"/>', star: '<path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/>',
+  leaf: '<path d="M5 19c0-8.5 5.5-13.5 14-14-.5 8.5-5.5 14-14 14z"/><path d="M5 19l8-8"/>',
+  cup: '<path d="M5 9h11v5a5 5 0 01-5 5h-1a5 5 0 01-5-5z"/><path d="M16 10h1.5a2.5 2.5 0 010 5H16"/><path d="M9 3.5c0 1 1 1.5 1 2.5M12.5 3.5c0 1 1 1.5 1 2.5"/>',
+  bed: '<path d="M3 18V7M3 14h18v4M21 14v-2.5A2.5 2.5 0 0018.5 9H11v5"/><circle cx="7" cy="11" r="1.8"/>',
+  image: '<rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9.5" cy="9.5" r="1.6"/><path d="M20 15l-4.5-4.5L6 20"/>',
+  x: '<path d="M6 6l12 12M18 6L6 18"/>', heart: '<path d="M12 20s-7-4.4-7-9.6A4 4 0 0112 8a4 4 0 017 2.4C19 15.6 12 20 12 20z"/>'
+};
+const ic = (n, cls = '') => `<svg class="i ${cls}" viewBox="0 0 24 24" aria-hidden="true">${P[n]}</svg>`;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const timeRange = e => e.end ? `${e.start}–${e.end}` : e.start;
+
+/* ============ Экраны ============ */
+function evItem(e, n) {
+  const t = T(), st = evState(e), reg = S.registered.includes(e.id);
+  const tags = [`<span class="tag">${t.cats[e.cat]}</span>`];
+  if (st === 'past') tags.push(`<span class="tag">${t.past}</span>`);
+  if (st === 'live') tags.push(`<span class="tag live">${t.live}</span>`);
+  if (reg) tags.push(`<span class="tag reg">${ic('check')}${t.reg}</span>`);
+  const meta = [L(PLACES[e.place]), L(e.host)].filter(Boolean).join(' · ');
+  const rate = e.id === 'techno-stretching'
+    ? `<button class="ratebtn press" data-act="rate" data-id="${e.id}">${ic('star')}${S.rated[e.id] ? t.rated(S.rated[e.id]) : t.howWas}</button>` : '';
+  return `<li class="ev is-${st}" style="--n:${n}">
+    <button class="main press" data-act="ev" data-id="${e.id}">
+      <div class="tm"><b>${e.start}</b>${e.end ? `<small>${e.end}</small>` : ''}</div>
+      <div class="body"><div class="ttl">${esc(L(e.title))}</div><div class="sub">${esc(meta)}</div><div class="tags">${tags.join('')}</div></div>
+      <div class="thumb"><img src="${thumbOf(e)}" alt="" loading="lazy" decoding="async" width="80" height="80"></div>
+    </button>${rate}</li>`;
+}
+
+function feedHTML() {
+  const t = T();
+  if (day !== 1) return `<div class="empty"><h3>${t.soonT}</h3><p>${t.soonD}</p><button class="btn2 press" data-act="day" data-v="1">${t.toToday}</button></div>`;
+  const list = EVENTS.filter(e => cat === 'all' || e.cat === cat);
+  if (!list.length) return `<div class="empty"><p>${t.emptyCat}</p></div>`;
+  return `<ul class="feed">${list.map(evItem).join('')}</ul>`;
+}
+
+const V = {
+  home() {
+    const t = T();
+    const live = EVENTS.find(e => evState(e) === 'live');
+    const nxt = EVENTS.find(e => evState(e) === 'next');
+    let nowHTML = '';
+    if (live) {
+      const a = toMin(live.start), b = toMin(live.end), p = (NOW - a) / (b - a);
+      nowHTML = `<button class="now press" data-act="ev" data-id="${live.id}">
+        <div class="meta"><div class="lbl"><span class="dot"></span>${t.nowLbl} · ${t.left(b - NOW)}</div>
+        <div class="t">${esc(L(live.title))}</div><div class="bar"><i style="--p:${p.toFixed(3)}"></i></div></div>
+        <div class="tm">${live.start}</div></button>`;
+    }
+    const nextHTML = nxt ? `<button class="ph next press" data-act="ev" data-id="${nxt.id}">
+        <img src="${photoOf(nxt)}" alt="" decoding="async">
+        <div class="ov"><span class="chipx amb">${t.nextLbl} · ${nxt.start} · ${t.inT(toMin(nxt.start) - NOW)}</span>
+        <h3>${esc(L(nxt.title))}</h3><p>${esc([L(nxt.host), L(PLACES[nxt.place])].filter(Boolean).join(' · '))}</p></div></button>` : '';
+    const days = t.days.map((d, i) => `<button data-act="day" data-v="${i}" class="${i === day ? 'on' : ''}" aria-pressed="${i === day}"><span>${d}</span><b>${7 + i}</b></button>`).join('');
+    const chips = ['all', 'body', 'meet', 'cinema'].map(c => `<button data-act="cat" data-v="${c}" class="${c === cat ? 'on' : ''}" aria-pressed="${c === cat}">${t.cats[c]}</button>`).join('');
+    return `
+      <div class="ph hero"><img src="img/rooftop-yoga.jpg" alt="" fetchpriority="high" decoding="async" width="576" height="752">
+        <div class="ov"><span class="lbl" style="color:var(--amb)">BORN TO BE · Bali</span><h1>${t.heroDate}</h1><p>${t.heroSub(EVENTS.length)}</p></div></div>
+      ${nowHTML}${nextHTML}
+      <h2 class="sec">${t.schedule}</h2>
+      <div class="days" id="days" style="--i:${day}"><span class="pill"></span>${days}</div>
+      ${day === 1 ? `<div class="chips" id="chips">${chips}</div>` : ''}
+      <div id="feed">${feedHTML()}</div>`;
+  },
+
+  event() {
+    const t = T(), e = EV[params.id], reg = S.registered.includes(e.id);
+    const facts = [
+      ['clock', t.when, `${t.date} · ${timeRange(e)}`],
+      ['pin', t.where, L(PLACES[e.place])],
+      e.host && ['user', t.host, L(e.host)],
+      ['ticket', t.entry, t.entryV]
+    ].filter(Boolean).map(([i, k, v]) => `<div class="fact">${ic(i)}<span>${k}</span><b>${esc(v)}</b></div>`).join('');
+    const perk = CONFIG.cafePerk || t.cafeFb;
+    return `
+      <div class="ph evhero"><img src="${photoOf(e)}" alt="" decoding="async">
+        ${reg ? `<span class="chipx st ${justReg === e.id ? 'pop' : ''}" style="color:var(--tq)">${ic('check')}${t.reg}</span>` : ''}
+        <div class="ov"><span class="chipx">${t.cats[e.cat]} · ${timeRange(e)}</span><h1>${esc(L(e.title))}</h1><div class="s">${esc(L(e.sub))}</div></div></div>
+      <div class="facts">${facts}</div>
+      <p class="desc">${esc(L(e.desc))}</p>
+      ${e.noPhoto ? '' : `<button class="lnk press" data-act="poster" data-id="${e.id}">${ic('image')}${t.poster}</button>`}
+      <section class="after" id="after">
+        <h2 class="sec">${t.after}</h2><p class="lead">${t.afterD}</p>
+        <button class="acard press" data-act="massage"><span class="ic">${ic('leaf')}</span><span class="tx"><b>${t.massT}</b><small>${t.massD}</small></span>${ic('chev', 'chev')}</button>
+        <button class="ph cafe press" data-act="cafe"><img src="img/cafe-nasi-goreng.jpg" alt="" loading="lazy" decoding="async"><span class="ill">${t.illus}</span>
+          <span class="ov"><span class="chipx amb">${ic('cup')}${t.cafeBadge}</span><b>${t.cafeT}</b><small>${esc(perk)}</small></span></button>
+        <button class="acard stay-cta press" data-act="stay"><span class="ic">${ic('bed')}</span><span class="tx"><b>${t.stayT}</b><small>${t.stayD}</small></span>${ic('chev', 'chev')}</button>
+      </section>`;
+  },
+
+  stay() {
+    const t = T(), d = CONFIG.communityDiscount;
+    const slides = ['pool-evening', 'pool-aerial-sunset', 'building-night'].map((f, i) =>
+      `<div class="ph gslide">${i === 0 ? '<div class="water"><i></i><i></i></div>' : ''}<img src="img/${f}.jpg" alt="" ${i ? 'loading="lazy"' : ''} decoding="async"></div>`).join('');
+    const fmts = ['standard', 'br1', 'br2'].map(k => {
+      const [n, ds] = t.fmts[k], p = CONFIG.prices[k];
+      return `<div class="fmt"><div class="code">${k === 'standard' ? 'STD' : n}</div><div class="tx"><b>${n}</b><small>${ds}</small></div><div class="pr ${p ? 'v' : ''}">${p ? esc(p) : t.priceReq}</div></div>`;
+    }).join('');
+    return `
+      <div class="gal"><div class="gtrack" id="gtrack">${slides}</div><div class="gdots" id="gdots"><i class="on"></i><i></i><i></i></div></div>
+      <h1 class="stitle">${t.sTitle}</h1><p class="ssub">${t.sSub}</p>
+      <div class="comm"><span class="ic">${ic('heart')}</span><span class="tx"><b>${t.comm}</b><small>${t.commD}</small></span>
+        <span class="val ${d ? '' : 'sm'}">${d ? '−' + esc(d) + '%' : t.commFb}</span></div>
+      <h2 class="sec">${t.formats}</h2><div>${fmts}</div>`;
+  },
+
+  mine() {
+    const t = T();
+    const list = EVENTS.filter(e => S.registered.includes(e.id));
+    const rows = list.length ? list.map(e => `<button class="mrow press" data-act="ev" data-id="${e.id}"><span class="tm">${e.start}</span>
+        <span class="tx"><b>${esc(L(e.title))}</b><small>${esc(L(PLACES[e.place]))}</small></span><span class="tag reg">${ic('check')}${t.reg}</span></button>`).join('')
+      : `<div class="empty"><h3>${t.mEmpty}</h3><p>${t.mEmptyD}</p><button class="btn2 press" data-act="tab" data-v="home">${t.toSched}</button></div>`;
+    const anim = S.stampAnim;
+    const stamps = Array.from({ length: 5 }, (_, i) => {
+      const f = i < S.stamps;
+      return `<span class="stamp ${f ? 'f' : ''} ${anim && i === S.stamps - 1 ? 'drop' : ''}" aria-hidden="true">${f ? ic('cup') : ''}</span>`;
+    }).join('');
+    const done = S.stamps >= 5;
+    const cap = done ? `<span class="big">${t.sDone}</span><small>${t.sDoneD}</small>` : `${t.sLeft(5 - S.stamps)}<small>${t.sLeftD}</small>`;
+    return `
+      <h1 class="mtitle">${t.mTitle}</h1><p class="muted" style="margin:4px 0 6px">${t.mToday}</p>
+      ${rows}
+      <div class="stamps" role="img" aria-label="${t.card}: ${S.stamps} / 5"><span class="lbl" style="color:var(--amb)">${t.card}</span><h3>${t.cardT}</h3>
+        <div class="srow">${stamps}</div><div class="scap ${anim ? 'late' : ''}">${cap}</div></div>
+      <button class="reset" data-act="reset">${t.reset}</button>`;
+  }
+};
+
+/* ============ Кнопки: Telegram или свои ============ */
+const bbMain = document.getElementById('bbMain'), bbSec = document.getElementById('bbSec');
+let mainH = null, secH = null, backOn = false;
+
+const BTN = {
+  event() {
+    const t = T(), e = EV[params.id], st = evState(e), reg = S.registered.includes(e.id);
+    if (st === 'past') return { main: { text: t.rateIt, fn: () => openRate(e.id) } };
+    if (reg) return { main: { text: t.signed, color: '#5ED3CC', fn: scrollAfter }, sec: { text: t.addCal, fn: addCal } };
+    return { main: { text: st === 'live' ? t.join : t.signup, shine: true, fn: register }, sec: { text: t.addCal, fn: addCal } };
+  },
+  stay() { return { main: { text: T().book, shine: true, fn: () => { hap.light(); openTg(CONFIG.bookingLink); } } }; }
+};
+
+function setupButtons() {
+  const cfg = modal ? {} : (BTN[screen] ? BTN[screen]() : {});
+  const showBack = !!modal || hist.length > 0;
+  if (inTG) {
+    const MB = tg.MainButton;
+    if (mainH) MB.offClick(mainH);
+    mainH = null;
+    if (cfg.main) {
+      mainH = cfg.main.fn;
+      MB.setParams({ text: cfg.main.text, color: cfg.main.color || '#E5A954', text_color: '#0F0D0A', has_shine_effect: !!cfg.main.shine, is_active: true, is_visible: true });
+      MB.onClick(mainH);
+    } else MB.hide();
+    if (can('7.10')) {
+      const SB = tg.SecondaryButton;
+      if (secH) SB.offClick(secH);
+      secH = null;
+      if (cfg.sec) {
+        secH = cfg.sec.fn;
+        SB.setParams({ text: cfg.sec.text, color: '#1A1712', text_color: '#F4EEE4', position: 'bottom', is_active: true, is_visible: true });
+        SB.onClick(secH);
+      } else SB.hide();
+    }
+    if (can('6.1')) {
+      if (backOn) tg.BackButton.offClick(back);
+      backOn = showBack;
+      if (showBack) { tg.BackButton.onClick(back); tg.BackButton.show(); } else tg.BackButton.hide();
+    }
+  } else {
+    document.body.classList.toggle('has-bb', !!cfg.main);
+    if (cfg.main) {
+      bbMain.textContent = cfg.main.text;
+      bbMain.classList.toggle('tq', cfg.main.color === '#5ED3CC');
+      bbMain.onclick = cfg.main.fn;
+    }
+    bbSec.hidden = !cfg.sec;
+    if (cfg.sec) { bbSec.textContent = cfg.sec.text; bbSec.onclick = cfg.sec.fn; }
+    document.body.style.setProperty('--bbh', cfg.main ? document.getElementById('bb').offsetHeight + 'px' : '0px');
+    document.getElementById('hback').classList.toggle('on', showBack);
+  }
+}
+function progress(on) {
+  if (inTG) { on ? tg.MainButton.showProgress(false) : tg.MainButton.hideProgress(); }
+  else { bbMain.classList.toggle('load', on); if (on) bbMain.textContent = '···'; }
+}
+
+/* ============ Роутер ============ */
+const TAB_IDX = { home: 0, stay: 1, mine: 2 };
+function chrome() {
+  const t = T();
+  document.documentElement.lang = S.lang;
+  document.querySelectorAll('.lang button').forEach(b => b.classList.toggle('on', b.dataset.v === S.lang));
+  const tab = screen === 'event' ? (params.from || 'home') : screen;
+  const seg = document.getElementById('tabs');
+  seg.style.setProperty('--i', TAB_IDX[tab]);
+  seg.querySelectorAll('button').forEach(b => { b.textContent = t.tabs[b.dataset.v]; b.classList.toggle('on', b.dataset.v === tab); b.setAttribute('aria-current', b.dataset.v === tab ? 'page' : 'false'); });
+  const hb = document.getElementById('hback');
+  hb.innerHTML = ic('back'); hb.setAttribute('aria-label', t.back);
+}
+function render(anim = true) {
+  chrome();
+  document.querySelectorAll('.screen').forEach(s => {
+    const on = s.dataset.screen === screen;
+    s.classList.toggle('is-active', on);
+    s.classList.remove('enter');
+    if (on) { s.innerHTML = V[screen](); if (anim) { void s.offsetWidth; s.classList.add('enter'); } }
+  });
+  if (screen === 'stay') bindGallery();
+  if (screen === 'mine' && S.stampAnim) { setTimeout(hap.heavy, 600); S.stampAnim = false; save(); }
+}
+function go(name, p = {}, opts = {}) {
+  if (opts.push) hist.push({ name: screen, params });
+  else hist = [];
+  screen = name; params = p;
+  render();
+  window.scrollTo(0, 0);
+  setupButtons();
+}
+function back() {
+  if (modal) return closeModal();
+  const prev = hist.pop();
+  if (!prev) return;
+  hap.light();
+  screen = prev.name; params = prev.params;
+  render(); window.scrollTo(0, 0); setupButtons();
+}
+
+/* ============ Действия ============ */
+let toastT;
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.innerHTML = ic('check') + esc(msg);
+  el.classList.add('on');
+  clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), 2400);
+}
+function scrollAfter() {
+  const a = document.getElementById('after');
+  if (a) a.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+}
+let busy = false;
+function register() {
+  const id = params.id;
+  if (busy || S.registered.includes(id)) return;
+  busy = true; progress(true);
+  setTimeout(() => {
+    busy = false; progress(false);
+    S.registered.push(id);
+    if (S.stamps < 5) { S.stamps++; S.stampAnim = true; }
+    save(); hap.ok();
+    justReg = id; render(false); justReg = null;
+    setupButtons();
+    toast(T().tRemind);
+    setTimeout(scrollAfter, 450);
+  }, 600);
+}
+function addCal() {
+  const e = EV[params.id];
+  const utc = m => { const u = m - 8 * 60; return `20261208T${String(Math.floor(u / 60)).padStart(2, '0')}${String(u % 60).padStart(2, '0')}00Z`; };
+  const a = toMin(e.start), b = e.end ? toMin(e.end) : a + 120; // у киноужина нет времени окончания — ставим 2 часа
+  const title = `${L(e.title)} · BORN TO BE`, loc = `BORN TO BE, Bali — ${L(PLACES[e.place])}`;
+  hap.light();
+  if (inTG) {
+    // в WebView Telegram blob-файлы не скачиваются — открываем шаблон Google Календаря
+    const u = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(title)}&dates=${utc(a)}/${utc(b)}&location=${encodeURIComponent(loc)}&details=${encodeURIComponent(L(e.desc))}`;
+    tg.openLink(u);
+    return;
+  }
+  const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//BORN TO BE//Demo//RU', 'BEGIN:VEVENT', `UID:${e.id}-20261208@btb-demo`, `DTSTAMP:${utc(NOW)}`,
+    `DTSTART:${utc(a)}`, `DTEND:${utc(b)}`, `SUMMARY:${title}`, `LOCATION:${loc}`, `DESCRIPTION:${L(e.desc)}`,
+    'BEGIN:VALARM', 'TRIGGER:-PT1H', 'ACTION:DISPLAY', `DESCRIPTION:${title}`, 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+  const url = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' }));
+  const lnk = Object.assign(document.createElement('a'), { href: url, download: `${e.id}.ics` });
+  document.body.appendChild(lnk); lnk.click(); lnk.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  toast(T().tCal);
+}
+
+/* ---------- модальные окна ---------- */
+const M = document.getElementById('modal');
+function openModal(m) { modal = m; M.classList.remove('drawn'); drawModal(); M.classList.add('open'); setupButtons(); }
+function redrawModal() { M.classList.add('drawn'); drawModal(); } // без повторного выезда окна
+function closeModal() { modal = null; M.classList.remove('open'); M.innerHTML = ''; setupButtons(); if (screen === 'home') refreshFeed(); }
+function openRate(id) { hap.light(); openModal({ type: 'rate', id, n: S.rated[id] || 0 }); }
+function drawModal() {
+  const t = T();
+  if (modal.type === 'poster') {
+    M.innerHTML = `<div class="poster" data-act="close"><img src="img/events/${modal.id}-poster.jpg" alt="${esc(L(EV[modal.id].title))}"></div>
+      <button class="xbtn press" data-act="close" aria-label="${t.close}">${ic('x')}</button>`;
+    return;
+  }
+  const e = EV[modal.id], n = modal.n;
+  const stars = [1, 2, 3, 4, 5].map(i => `<button data-act="star" data-v="${i}" class="${i <= n ? 'on' : ''}" aria-label="${t.star(i)}" aria-pressed="${i <= n}">${ic('star')}</button>`).join('');
+  let res = '';
+  if (n === 5) res = `<div class="res"><b>${t.rThanks}</b><p>${t.rThanksD}</p><button class="btnA press" data-act="google">${t.gBtn}</button></div>`;
+  else if (n) res = `<div class="res"><b>${t.improve}</b><textarea id="impr" placeholder="${t.improvePh}" rows="3"></textarea><button class="btnA press" data-act="send">${t.send}</button></div>`;
+  M.innerHTML = `<div class="mbg" data-act="close"></div><div class="sheet" role="dialog" aria-modal="true" aria-label="${t.rateT}">
+    <div class="grab"></div><h3>${t.rateT}</h3><p class="s">${esc(L(e.title))} · ${e.start}–${e.end} · ${esc(L(e.host))}</p>
+    <div class="stars" role="group">${stars}</div>${res}</div>`;
+}
+
+/* ---------- галерея жилья ---------- */
+function bindGallery() {
+  const tr = document.getElementById('gtrack'), dots = document.querySelectorAll('#gdots i');
+  let last = 0;
+  tr.addEventListener('scroll', () => {
+    const i = Math.round(tr.scrollLeft / tr.clientWidth);
+    if (i !== last) { last = i; hap.sel(); dots.forEach((d, k) => d.classList.toggle('on', k === i)); }
+  }, { passive: true });
+}
+
+function refreshFeed() {
+  const f = document.getElementById('feed');
+  if (f) f.innerHTML = feedHTML();
+}
+
+/* ---------- делегирование нажатий ---------- */
+document.addEventListener('click', ev => {
+  const el = ev.target.closest('[data-act]');
+  if (!el) return;
+  const a = el.dataset.act, v = el.dataset.v, id = el.dataset.id;
+  switch (a) {
+    case 'ev': hap.light(); go('event', { id, from: screen === 'mine' ? 'mine' : 'home' }, { push: true }); break;
+    case 'tab': if (v !== screen || hist.length) { hap.sel(); go(v); } break;
+    case 'back': back(); break;
+    case 'lang':
+      if (v !== S.lang) { hap.sel(); S.lang = v; save(); render(false); setupButtons(); if (modal) redrawModal(); }
+      break;
+    case 'day': {
+      const d = +v; if (d === day) break;
+      hap.sel(); day = d;
+      if (d !== 1) cat = 'all';
+      const keep = window.scrollY;
+      render(false); window.scrollTo(0, keep);
+      break;
+    }
+    case 'cat': {
+      if (v === cat) break;
+      hap.sel(); cat = v;
+      document.querySelectorAll('#chips button').forEach(b => { const on = b.dataset.v === v; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+      refreshFeed();
+      break;
+    }
+    case 'rate': ev.stopPropagation(); openRate(id); break;
+    case 'poster': hap.light(); openModal({ type: 'poster', id }); break;
+    case 'close': if (ev.target === el || el.classList.contains('xbtn')) closeModal(); break;
+    case 'star': hap.sel(); modal.n = +v; S.rated[modal.id] = +v; save(); redrawModal(); break;
+    case 'google':
+      hap.light();
+      if (CONFIG.googleReviewUrl) inTG ? tg.openLink(CONFIG.googleReviewUrl) : window.open(CONFIG.googleReviewUrl, '_blank', 'noopener');
+      else toast(T().tGoogle);
+      break;
+    case 'send': hap.ok(); closeModal(); toast(T().tSent); break;
+    case 'massage': hap.light(); openTg(CONFIG.massageLink); break;
+    case 'cafe': hap.light(); toast(T().cafeToast); break;
+    case 'stay': hap.light(); go('stay', {}, { push: true }); break;
+    case 'reset': {
+      const lang = S.lang; S = fresh(); S.lang = lang; save();
+      day = 1; cat = 'all'; hap.ok(); go('mine'); toast(T().tReset);
+      break;
+    }
+  }
+});
+// iOS: поле «Что улучшить?» не прячется под клавиатурой
+M.addEventListener('focusin', e => { if (e.target.id === 'impr') setTimeout(() => e.target.scrollIntoView({ block: 'center' }), 300); });
+if (inTG) tg.onEvent('viewportChanged', () => { const f = document.activeElement; if (f && f.id === 'impr') f.scrollIntoView({ block: 'center' }); });
+
+/* ============ Старт ============ */
+go('home');
+(function splash() {
+  const sp = document.getElementById('splash');
+  if (sp.classList.contains('gone')) return;
+  try { sessionStorage.setItem('btb-splash', '1'); } catch (e) {}
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  setTimeout(() => { sp.classList.add('out'); setTimeout(() => sp.classList.add('gone'), 450); }, reduce ? 300 : 1400);
+})();
+</script>
+</body>
+</html>
