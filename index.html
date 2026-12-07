@@ -39,19 +39,20 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.75;str
 #splash.out{opacity:0;pointer-events:none}
 #splash.gone{display:none}
 .sp-wrap{position:relative;width:150px;height:150px}
-.sp-glow{position:absolute;inset:-60px;border-radius:50%;background:radial-gradient(circle,rgba(229,169,84,.38) 0,rgba(229,169,84,.12) 38%,rgba(229,169,84,0) 68%);opacity:0;animation:glow .75s 1.3s ease-in-out 2 both}
+.sp-glow{position:absolute;inset:-60px;border-radius:50%;background:radial-gradient(circle,rgba(229,169,84,.38) 0,rgba(229,169,84,.12) 38%,rgba(229,169,84,0) 68%);opacity:0;animation:glowIn 1.6s 1.4s cubic-bezier(.4,0,.2,1) forwards,breathe 2.2s 3s ease-in-out infinite alternate}
 .sp-wrap svg{position:relative;width:150px;height:150px}
-.sp-line,.sp-line *{fill:none;stroke:var(--tx);stroke-width:3.6;stroke-linejoin:miter;stroke-dasharray:1;stroke-dashoffset:1}
-.sp-house{animation:draw 1.3s .1s cubic-bezier(.45,0,.25,1) forwards}
-.sp-ceil{animation:draw .45s 1.05s cubic-bezier(.45,0,.25,1) forwards}
-.sp-txt *{animation:draw .6s 1.2s cubic-bezier(.45,0,.25,1) forwards}
-.sp-txt *:nth-child(n+5){animation-delay:1.35s}
-/* ластик проходит по диагонали и стирает полосу, как в их логотипе */
-.sp-erase{fill:none;stroke:#000;stroke-width:5;stroke-linecap:butt;stroke-dasharray:1;stroke-dashoffset:1;animation:draw .4s 2s cubic-bezier(.6,0,.4,1) forwards}
+.sp-logo{fill:var(--tx)}
+/* маска: белая линия бежит по контуру и открывает настоящий знак */
+.sp-m *{fill:none;stroke:#fff;stroke-width:10;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;animation:draw .8s cubic-bezier(.45,0,.25,1) forwards}
+.sp-m .m-house{animation-duration:2s;animation-delay:.2s}
+.sp-m .m-ceil{animation-duration:.7s;animation-delay:1.4s}
+.m-l1{animation-delay:1.7s}.m-l2{animation-delay:1.82s}.m-l3{animation-delay:1.94s}.m-l4{animation-delay:2.06s}
+.m-l5{animation-delay:2.1s}.m-l6{animation-delay:2.22s}.m-l7{animation-delay:2.34s}.m-l8{animation-delay:2.46s}
+.m-all{opacity:0;animation:fade .4s 3.1s forwards}
 @keyframes draw{to{stroke-dashoffset:0}}
 @keyframes fade{to{opacity:1}}
-@keyframes glow{0%,100%{opacity:0;transform:scale(1)}50%{opacity:1;transform:scale(1.04)}}
-
+@keyframes glowIn{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
+@keyframes breathe{from{opacity:1}to{opacity:.7}}
 /* ---------- header ---------- */
 #app{max-width:480px;margin:0 auto;padding-left:var(--sl);padding-right:var(--sr)}
 .hdr{position:sticky;top:0;z-index:20;padding:calc(var(--st) + 10px) 16px 10px;background:rgba(15,13,10,.88);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
@@ -289,8 +290,8 @@ body.has-bb #bb{display:block}
 #toast.on{opacity:1;transform:none}
 
 @media (prefers-reduced-motion:reduce){
-  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;animation-delay:0s!important;transition-duration:.01ms!important}
-  .sp-line,.sp-line *,.sp-erase{stroke-dashoffset:0}
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;animation-delay:0s!important;transition-duration:.01ms}
+  .sp-m *{stroke-dashoffset:0}.m-all,.sp-glow{opacity:1}
 }
 </style>
 </head>
@@ -299,26 +300,24 @@ body.has-bb #bb{display:block}
 <div id="splash" aria-hidden="true">
   <div class="sp-wrap">
     <div class="sp-glow"></div>
-    <!-- знак перерисован по их аватарке: домик, линейные буквы, «стёртая» диагональ -->
+    <!-- форма — их логотип в векторе (все стёртые места как в оригинале); маска прорисовывает его линией -->
     <svg viewBox="36 36 156 138">
-      <defs><mask id="sp-er" maskUnits="userSpaceOnUse" x="36" y="36" width="156" height="138">
-        <rect x="36" y="36" width="156" height="138" fill="#fff"/>
-        <path class="sp-erase" pathLength="1" d="M43 81.25L156.5 166.4"/>
+      <defs><mask id="sp-m" maskUnits="userSpaceOnUse" x="36" y="36" width="156" height="138">
+        <g class="sp-m">
+          <path class="m-house" pathLength="1" d="M47.5 165V70L112 45L142 56.2V48H152V59.9L179 70V165Z"/>
+          <path class="m-ceil" pathLength="1" d="M47.5 72.5H179"/>
+          <path class="m-l1" pathLength="1" d="M56.5 113V80H64.5A6.5 7 0 0 1 64.5 95.5H56.5M64.5 95.5H66A8 8 0 0 1 66 111.5H56.5"/>
+          <ellipse class="m-l2" pathLength="1" cx="96.5" cy="96.5" rx="14.5" ry="14.5"/>
+          <path class="m-l3" pathLength="1" d="M117.5 113V81.5H129A7 7 0 0 1 129 95.5L138 113"/>
+          <path class="m-l4" pathLength="1" d="M144.5 113V80M146 81L163 97M152 96L170 112M170 80V113"/>
+          <path class="m-l5" pathLength="1" d="M55 124.5H77M66 124.5V156"/>
+          <ellipse class="m-l6" pathLength="1" cx="97" cy="139.5" rx="15" ry="15.5"/>
+          <path class="m-l7" pathLength="1" d="M126.5 156V123H136A7 7 0 0 1 136 138.5H126.5M136 138.5A7.5 7.5 0 0 1 136 153.5H126.5"/>
+          <path class="m-l8" pathLength="1" d="M173 124.5H153.5V154H173M153.5 137.5H166"/>
+        </g>
+        <rect class="m-all" x="36" y="36" width="156" height="138" fill="#fff"/>
       </mask></defs>
-      <g mask="url(#sp-er)">
-      <path class="sp-line sp-house" pathLength="1" d="M47 164V73L114 46L145 58.5V49H153V61.7L181 73V164Z"/>
-      <path class="sp-line sp-ceil" pathLength="1" d="M47 73H181"/>
-      <g class="sp-line sp-txt">
-        <path pathLength="1" d="M58 83V110H69a6.75 6.75 0 0 0 0-13.5H58M58 96.5H67a6.75 6.75 0 0 0 0-13.5H58"/>
-        <ellipse pathLength="1" cx="95" cy="96.5" rx="13" ry="13.5"/>
-        <path pathLength="1" d="M117 110V83H128a6.75 6.75 0 0 1 0 13.5H117M126 96.5L137 110"/>
-        <path pathLength="1" d="M145 110V83L171 110V83"/>
-        <path pathLength="1" d="M57 125H79M68 125V155"/>
-        <ellipse pathLength="1" cx="97" cy="140" rx="14" ry="15"/>
-        <path pathLength="1" d="M127 125V155H139a7.5 7.5 0 0 0 0-15H127M127 140H137a7.5 7.5 0 0 0 0-15H127"/>
-        <path pathLength="1" d="M173 125H153V155H173M153 140H170"/>
-      </g>
-      </g>
+      <path class="sp-logo" mask="url(#sp-m)" d="M112 43h3v1h-3zM110 44h7v1h-7zM107 45h13v1h-13zM139 46h12v1h-12zM105 46h17v1h-17zM102 47h23v1h-23zM116 48h11v1h-11zM100 48h12v1h-12zM118 49h12v1h-12zM97 49h12v1h-12zM120 50h12v1h-12zM139 47h13v4h-13zM95 50h12v1h-12zM123 51h12v1h-12zM92 51h12v1h-12zM139 51h4v1h-4zM138 52h5v1h-5zM90 52h12v1h-12zM125 52h12v1h-12zM88 53h11v1h-11zM128 53h15v1h-15zM85 54h12v1h-12zM130 54h13v1h-13zM83 55h11v1h-11zM147 51h5v5h-5zM133 55h12v1h-12zM80 56h12v1h-12zM135 56h17v1h-17zM78 57h12v1h-12zM138 57h14v1h-14zM75 58h12v1h-12zM140 58h12v1h-12zM73 59h12v1h-12zM143 59h12v1h-12zM145 60h12v1h-12zM70 60h12v1h-12zM68 61h12v1h-12zM148 61h11v1h-11zM65 62h12v1h-12zM150 62h12v1h-12zM63 63h12v1h-12zM153 63h11v1h-11zM155 64h12v1h-12zM61 64h11v1h-11zM58 65h12v1h-12zM158 65h11v1h-11zM56 66h12v1h-12zM160 66h12v1h-12zM53 67h12v1h-12zM162 67h12v1h-12zM165 68h12v1h-12zM51 68h12v1h-12zM48 69h12v1h-12zM167 69h12v1h-12zM169 70h13v1h-13zM46 70h13v1h-13zM46 71h136v4h-136zM46 75h4v5h-4zM143 80h7v1h-7zM47 80h3v1h-3zM91 80h12v1h-12zM116 80h16v1h-16zM55 80h14v1h-14zM48 81h2v1h-2zM55 81h16v1h-16zM89 81h16v1h-16zM116 81h18v1h-18zM143 81h8v1h-8zM116 82h20v1h-20zM143 82h9v1h-9zM55 82h17v1h-17zM87 82h20v1h-20zM55 83h18v1h-18zM143 83h10v1h-10zM86 83h10v1h-10zM98 83h10v1h-10zM49 82h1v2h-1zM116 83h21v1h-21zM131 84h6v1h-6zM68 84h5v1h-5zM102 84h7v1h-7zM85 84h7v1h-7zM143 84h11v1h-11zM149 85h6v1h-6zM84 85h6v1h-6zM104 85h6v1h-6zM150 86h6v1h-6zM69 85h5v2h-5zM83 86h6v1h-6zM105 86h6v1h-6zM133 85h5v2h-5zM46 87h1v1h-1zM106 87h5v1h-5zM83 87h5v1h-5zM151 87h6v1h-6zM55 84h4v5h-4zM152 88h6v1h-6zM46 88h2v1h-2zM82 88h5v1h-5zM107 88h5v1h-5zM108 89h4v1h-4zM82 89h4v1h-4zM56 89h3v1h-3zM46 89h3v1h-3zM153 89h6v1h-6zM108 90h5v1h-5zM143 85h4v6h-4zM70 87h4v4h-4zM57 90h2v1h-2zM81 90h5v1h-5zM154 90h6v1h-6zM134 87h5v5h-5zM58 91h1v1h-1zM69 91h5v1h-5zM155 91h6v1h-6zM134 92h4v1h-4zM68 92h6v1h-6zM156 92h6v1h-6zM109 91h4v2h-4zM67 93h6v1h-6zM157 93h6v1h-6zM109 93h5v1h-5zM81 91h4v3h-4zM133 93h5v1h-5zM131 94h6v1h-6zM158 94h6v1h-6zM61 94h11v1h-11zM159 95h6v1h-6zM128 95h8v1h-8zM62 95h10v1h-10zM168 80h5v17h-5zM63 96h11v1h-11zM128 96h7v1h-7zM160 96h6v1h-6zM149 96h7v1h-7zM55 96h1v1h-1zM116 84h4v14h-4zM64 97h11v1h-11zM55 97h2v1h-2zM150 97h7v1h-7zM129 97h5v1h-5zM55 98h3v1h-3zM119 98h1v1h-1zM70 98h6v1h-6zM117 98h1v1h-1zM152 98h6v1h-6zM72 99h5v1h-5zM80 99h5v1h-5zM109 99h5v1h-5zM153 99h6v1h-6zM153 100h7v1h-7zM73 100h5v2h-5zM81 100h4v2h-4zM154 101h7v1h-7zM109 100h4v2h-4zM81 102h5v1h-5zM155 102h7v1h-7zM108 102h5v1h-5zM82 103h4v1h-4zM131 103h5v1h-5zM108 103h4v1h-4zM157 103h6v1h-6zM158 104h6v1h-6zM82 104h5v1h-5zM107 104h5v1h-5zM74 102h4v4h-4zM83 105h5v1h-5zM132 104h5v2h-5zM107 105h4v1h-4zM159 105h6v1h-6zM83 106h6v1h-6zM73 106h5v1h-5zM105 106h6v1h-6zM160 106h6v1h-6zM168 102h5v6h-5zM72 107h6v1h-6zM84 107h6v1h-6zM161 107h6v1h-6zM133 106h5v2h-5zM104 107h6v1h-6zM134 108h4v1h-4zM71 108h6v1h-6zM103 108h6v1h-6zM85 108h6v1h-6zM162 108h11v1h-11zM134 109h5v1h-5zM55 99h4v11h-4zM69 109h8v1h-8zM100 109h8v1h-8zM163 109h10v1h-10zM86 109h8v1h-8zM55 110h21v1h-21zM164 110h9v1h-9zM87 110h20v1h-20zM135 110h4v1h-4zM55 111h19v1h-19zM165 111h8v1h-8zM89 111h16v1h-16zM135 111h5v1h-5zM55 112h18v1h-18zM136 112h4v1h-4zM91 112h12v1h-12zM166 112h7v1h-7zM116 103h4v11h-4zM167 113h5v1h-5zM136 113h5v1h-5zM143 96h4v18h-4zM95 113h4v1h-4zM55 113h14v1h-14zM91 123h12v1h-12zM125 123h14v1h-14zM125 124h16v1h-16zM89 124h16v1h-16zM125 125h17v1h-17zM87 125h20v1h-20zM151 123h22v4h-22zM86 126h11v1h-11zM64 123h14v4h-14zM125 126h18v1h-18zM98 126h10v1h-10zM55 123h5v4h-5zM102 127h7v1h-7zM85 127h7v1h-7zM138 127h6v1h-6zM84 128h6v1h-6zM104 128h6v1h-6zM139 128h5v1h-5zM140 129h4v1h-4zM105 129h6v1h-6zM83 129h6v1h-6zM106 130h5v1h-5zM83 130h5v1h-5zM82 131h5v1h-5zM125 127h4v5h-4zM107 131h5v1h-5zM82 132h4v1h-4zM108 132h4v1h-4zM126 132h3v1h-3zM140 130h5v3h-5zM127 133h2v1h-2zM81 133h5v1h-5zM108 133h5v1h-5zM140 133h4v2h-4zM128 134h1v1h-1zM151 127h4v9h-4zM139 135h5v1h-5zM109 134h4v2h-4zM138 136h5v1h-5zM109 136h5v1h-5zM81 134h4v3h-4zM131 137h12v1h-12zM132 138h11v1h-11zM133 139h11v1h-11zM125 139h1v1h-1zM151 136h15v4h-15zM125 140h2v1h-2zM134 140h12v1h-12zM140 141h6v1h-6zM125 141h3v1h-3zM142 142h5v1h-5zM109 142h5v1h-5zM143 143h5v1h-5zM81 142h4v3h-4zM109 143h4v2h-4zM144 144h4v2h-4zM81 145h5v1h-5zM108 145h5v1h-5zM108 146h4v1h-4zM82 146h4v1h-4zM144 146h5v2h-5zM82 147h5v1h-5zM107 147h5v1h-5zM144 148h4v1h-4zM83 148h5v1h-5zM107 148h4v1h-4zM83 149h6v1h-6zM106 149h5v1h-5zM84 150h6v1h-6zM104 150h6v1h-6zM143 149h5v2h-5zM151 145h4v7h-4zM142 151h5v1h-5zM103 151h6v1h-6zM85 151h6v1h-6zM125 142h4v10h-4zM139 152h8v1h-8zM100 152h8v1h-8zM125 152h5v1h-5zM86 152h8v1h-8zM125 153h21v1h-21zM87 153h20v1h-20zM89 154h16v1h-16zM125 154h20v1h-20zM151 152h22v4h-22zM125 155h18v1h-18zM91 155h12v1h-12zM64 127h5v29h-5zM151 156h21v1h-21zM125 156h15v1h-15zM64 156h4v1h-4zM95 156h4v1h-4zM46 90h4v71h-4zM177 75h5v86h-5zM46 161h102v1h-102zM155 161h27v1h-27zM156 162h26v1h-26zM46 162h103v1h-103zM157 163h25v1h-25zM46 163h104v1h-104zM46 164h105v1h-105zM158 164h24v1h-24zM159 165h22v1h-22zM46 165h106v1h-106z"/>
     </svg>
   </div>
 </div>
@@ -1020,7 +1019,7 @@ go('home');
   if (sp.classList.contains('gone')) return;
   try { sessionStorage.setItem('btb-splash', '1'); } catch (e) {}
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  setTimeout(() => { sp.classList.add('out'); setTimeout(() => sp.classList.add('gone'), 450); }, reduce ? 300 : 2750);
+  setTimeout(() => { sp.classList.add('out'); setTimeout(() => sp.classList.add('gone'), 450); }, reduce ? 300 : 3900);
 })();
 </script>
 </body>
