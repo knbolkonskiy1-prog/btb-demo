@@ -94,7 +94,8 @@ h2.sec{font:600 17px/1.25 var(--fh);margin:28px 0 12px}
 
 /* now */
 .now{display:flex;gap:14px;align-items:center;width:100%;margin-top:14px;padding:14px 16px;background:var(--sf);border:1px solid var(--ln);border-radius:var(--r)}
-.now .tm{font:600 17px/1 var(--fh)}
+.now .th{width:60px;height:60px;border-radius:14px;overflow:hidden;flex:none;background:var(--sf2)}
+.now .th img{width:100%;height:100%;object-fit:cover}
 .now .meta{flex:1;min-width:0}
 .now .t{font-weight:700;font-size:15px;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dot{position:relative;display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--amb);margin-right:8px;vertical-align:1px}
@@ -133,6 +134,8 @@ h2.sec{font:600 17px/1.25 var(--fh);margin:28px 0 12px}
 .ev .tm{width:58px;flex:none}
 .ev .tm b{display:block;font:600 17px/1 var(--fh)}
 .ev .tm small{display:block;font-size:11px;color:var(--tx2);margin-top:6px}
+html[lang=en] .ev .tm,html[lang=en] .mrow .tm{width:72px}
+.tm i{font-style:normal;font-size:.6em;margin-left:2px}
 .ev .body{flex:1;min-width:0}
 .ev .ttl{font-weight:700;font-size:15px;line-height:1.3}
 .ev .sub{font-size:13px;color:var(--tx2);margin-top:3px}
@@ -186,6 +189,7 @@ h2.sec{font:600 17px/1.25 var(--fh);margin:28px 0 12px}
 .acard .chev{color:var(--tx2)}
 .cafe{display:block;width:100%;aspect-ratio:16/10;margin-bottom:10px}
 .cafe img{object-position:50% 60%}
+.mass img{object-position:50% 42%}
 .cafe .ov b{display:block;font:600 17px/1.2 var(--fh);margin-top:8px}
 .cafe .ov small{display:block;font-size:13px;opacity:.85;margin-top:4px}
 .cafe .ill{position:absolute;top:12px;right:12px;z-index:1;font-size:10px;padding:3px 8px;border-radius:999px;background:rgba(15,13,10,.6);color:var(--tx2)}
@@ -640,7 +644,14 @@ const P = {
 };
 const ic = (n, cls = '') => `<svg class="i ${cls}" viewBox="0 0 24 24" aria-hidden="true">${P[n]}</svg>`;
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const timeRange = e => e.end ? `${e.start}–${e.end}` : e.start;
+// EN: 12-часовой формат (14:00 → 2PM, 10:30 → 10:30AM)
+const hm = s => {
+  if (S.lang !== 'en') return s;
+  const [h, m] = s.split(':').map(Number);
+  return `${h % 12 || 12}${m ? ':' + String(m).padStart(2, '0') : ''}${h < 12 ? 'AM' : 'PM'}`;
+};
+const hmBig = s => hm(s).replace(/(AM|PM)$/, '<i>$1</i>'); // для крупной колонки времени
+const timeRange = e => e.end ? (S.lang === 'en' ? `${hm(e.start)} – ${hm(e.end)}` : `${e.start}–${e.end}`) : hm(e.start);
 
 /* ============ Экраны ============ */
 function evItem(e, n) {
@@ -654,7 +665,7 @@ function evItem(e, n) {
     ? `<button class="ratebtn press" data-act="rate" data-id="${e.id}">${ic('star')}${S.rated[e.id] ? t.rated(S.rated[e.id]) : t.howWas}</button>` : '';
   return `<li class="ev is-${st}" style="--n:${n}">
     <button class="main press" data-act="ev" data-id="${e.id}">
-      <div class="tm"><b>${e.start}</b>${e.end ? `<small>${e.end}</small>` : ''}</div>
+      <div class="tm"><b>${hmBig(e.start)}</b>${e.end ? `<small>${hm(e.end)}</small>` : ''}</div>
       <div class="body"><div class="ttl">${esc(L(e.title))}</div><div class="sub">${esc(meta)}</div><div class="tags">${tags.join('')}</div></div>
       <div class="thumb"><img src="${thumbOf(e)}" alt="" loading="lazy" decoding="async" width="80" height="80"></div>
     </button>${rate}</li>`;
@@ -679,11 +690,11 @@ const V = {
       nowHTML = `<button class="now press" data-act="ev" data-id="${live.id}">
         <div class="meta"><div class="lbl"><span class="dot"></span>${t.nowLbl} · ${t.left(b - NOW)}</div>
         <div class="t">${esc(L(live.title))}</div><div class="bar"><i style="--p:${p.toFixed(3)}"></i></div></div>
-        <div class="tm">${live.start}</div></button>`;
+        <div class="th"><img src="${thumbOf(live)}" alt="" decoding="async"></div></button>`;
     }
     const nextHTML = nxt ? `<button class="ph next press" data-act="ev" data-id="${nxt.id}">
         <img src="${photoOf(nxt)}" alt="" decoding="async">
-        <div class="ov"><span class="chipx amb">${t.nextLbl} · ${nxt.start} · ${t.inT(toMin(nxt.start) - NOW)}</span>
+        <div class="ov"><span class="chipx amb">${t.nextLbl} · ${hm(nxt.start)} · ${t.inT(toMin(nxt.start) - NOW)}</span>
         <h3>${esc(L(nxt.title))}</h3><p>${esc([L(nxt.host), L(PLACES[nxt.place])].filter(Boolean).join(' · '))}</p></div></button>` : '';
     const days = t.days.map((d, i) => `<button data-act="day" data-v="${i}" class="${i === day ? 'on' : ''}" aria-pressed="${i === day}"><span>${d}</span><b>${7 + i}</b></button>`).join('');
     const chips = ['all', 'body', 'meet', 'cinema'].map(c => `<button data-act="cat" data-v="${c}" class="${c === cat ? 'on' : ''}" aria-pressed="${c === cat}">${t.cats[c]}</button>`).join('');
@@ -716,7 +727,8 @@ const V = {
       ${e.noPhoto ? '' : `<button class="lnk press" data-act="poster" data-id="${e.id}">${ic('image')}${t.poster}</button>`}
       <section class="after" id="after">
         <h2 class="sec">${t.after}</h2><p class="lead">${t.afterD}</p>
-        <button class="acard press" data-act="massage"><span class="ic">${ic('leaf')}</span><span class="tx"><b>${t.massT}</b><small>${t.massD}</small></span>${ic('chev', 'chev')}</button>
+        <button class="ph cafe mass press" data-act="massage"><img src="img/massage.jpg" alt="" loading="lazy" decoding="async"><span class="ill">${t.illus}</span>
+          <span class="ov"><span class="chipx amb">${ic('leaf')}${t.massT}</span><b>${t.massD}</b></span></button>
         <button class="ph cafe press" data-act="cafe"><img src="img/cafe-nasi-goreng.jpg" alt="" loading="lazy" decoding="async"><span class="ill">${t.illus}</span>
           <span class="ov"><span class="chipx amb">${ic('cup')}${t.cafeBadge}</span><b>${t.cafeT}</b><small>${esc(perk)}</small></span></button>
         <button class="acard stay-cta press" data-act="stay"><span class="ic">${ic('bed')}</span><span class="tx"><b>${t.stayT}</b><small>${t.stayD}</small></span>${ic('chev', 'chev')}</button>
@@ -742,7 +754,7 @@ const V = {
   mine() {
     const t = T();
     const list = EVENTS.filter(e => S.registered.includes(e.id));
-    const rows = list.length ? list.map(e => `<button class="mrow press" data-act="ev" data-id="${e.id}"><span class="tm">${e.start}</span>
+    const rows = list.length ? list.map(e => `<button class="mrow press" data-act="ev" data-id="${e.id}"><span class="tm">${hmBig(e.start)}</span>
         <span class="tx"><b>${esc(L(e.title))}</b><small>${esc(L(PLACES[e.place]))}</small></span><span class="tag reg">${ic('check')}${t.reg}</span></button>`).join('')
       : `<div class="empty"><h3>${t.mEmpty}</h3><p>${t.mEmptyD}</p><button class="btn2 press" data-act="tab" data-v="home">${t.toSched}</button></div>`;
     const anim = S.stampAnim;
@@ -931,7 +943,7 @@ function drawModal() {
   if (n === 5) res = `<div class="res"><b>${t.rThanks}</b><p>${t.rThanksD}</p><button class="btnA press" data-act="google">${t.gBtn}</button></div>`;
   else if (n) res = `<div class="res"><b>${t.improve}</b><textarea id="impr" placeholder="${t.improvePh}" rows="3"></textarea><button class="btnA press" data-act="send">${t.send}</button></div>`;
   M.innerHTML = `<div class="mbg" data-act="close"></div><div class="sheet" role="dialog" aria-modal="true" aria-label="${t.rateT}">
-    <div class="grab"></div><h3>${t.rateT}</h3><p class="s">${esc(L(e.title))} · ${e.start}–${e.end} · ${esc(L(e.host))}</p>
+    <div class="grab"></div><h3>${t.rateT}</h3><p class="s">${esc(L(e.title))} · ${timeRange(e)} · ${esc(L(e.host))}</p>
     <div class="stars" role="group">${stars}</div>${res}</div>`;
 }
 
