@@ -370,8 +370,8 @@ const V = {
   form() {
     const e = hostEvents.find(x => x.id === params.id) || {};
     const p = e.poster || {};
-    const f = (id, label, val, area, req) => `<label class="fld"><span>${label}${area ? `<i id="${id}C">0/300</i>` : ''}</span>${area
-      ? `<textarea id="${id}" maxlength="300" rows="3">${esc(val)}</textarea>`
+    const f = (id, label, val, area, req) => `<label class="fld"><span>${label}${area ? `<i id="${id}C">0/2000</i>` : ''}</span>${area
+      ? `<textarea id="${id}" maxlength="2000" rows="6">${esc(val)}</textarea>`
       : `<input id="${id}" maxlength="80" value="${esc(val)}" ${req ? 'required' : ''} autocomplete="off">`}</label>`;
     return `<h2 class="sec">Афиша</h2>
       <div class="ro"><b>${esc(nm(e.title))}</b>${esc(ddmm(e.date || '0000-00-00'))} · ${esc(span(e))} · ${esc(nm(e.place))} · ${esc(nm(me.name))}</div>
@@ -380,8 +380,8 @@ const V = {
       <label class="pick press">📷 <span id="pickT">Выбрать фото</span><input type="file" id="photo" accept="image/*"></label>
       ${f('tRu', 'Название (RU) *', p.titleRu || nm(e.title, 'ru'), false, true)}
       ${f('tEn', 'Название (EN) *', p.titleEn || '', false, true)}
-      ${f('dRu', 'Описание (RU) *', p.descRu || '', true)}
-      ${f('dEn', 'Описание (EN) *', p.descEn || '', true)}
+      ${f('dRu', 'Текст поста (RU) *', p.descRu || '', true)}
+      ${f('dEn', 'Текст поста (EN) *', p.descEn || '', true)}
       <p class="note">* Обязательно: посты в канале выходят на русском и английском</p>`;
   },
 
@@ -483,7 +483,7 @@ const fontsReady = Promise.all([
 
 function bindForm() {
   photo = null;
-  const upd = () => { ['dRu', 'dEn'].forEach(id => { $(id + 'C').textContent = $(id).value.length + '/300'; }); schedule(); };
+  const upd = () => { ['dRu', 'dEn'].forEach(id => { $(id + 'C').textContent = $(id).value.length + '/2000'; }); schedule(); };
   ['tRu', 'tEn', 'dRu', 'dEn'].forEach(id => $(id).addEventListener('input', upd));
   $('photo').addEventListener('change', async ev => {
     const file = ev.target.files && ev.target.files[0];
