@@ -283,10 +283,11 @@ function go(name, p = {}, push = false) {
   screen = name; params = p;
   render(); window.scrollTo(0, 0); setupButtons();
 }
+const fromApp = new URLSearchParams(location.search).has('app'); // открыт из гостевого мини-аппа
 function back() {
   if (modalOpen) return closeModal();
   const prev = hist.pop();
-  if (!prev) return;
+  if (!prev) { if (fromApp) location.href = 'index.html'; return; }
   hap.light();
   screen = prev.name; params = prev.params;
   render(); window.scrollTo(0, 0); setupButtons();
@@ -302,7 +303,7 @@ const BTN = {
 };
 function setupButtons() {
   const main = modalOpen ? null : BTN[screen] ? BTN[screen]() : null;
-  const showBack = modalOpen || hist.length > 0;
+  const showBack = modalOpen || hist.length > 0 || fromApp;
   if (inTG) {
     if (can('6.0')) {
       const MB = tg.MainButton;

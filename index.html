@@ -578,7 +578,7 @@ const I18N = {
     card: 'Карта гостя', cardT: '5 визитов — кофе в подарок',
     sLeft: n => `Ещё ${n} ${plural(n, 'визит', 'визита', 'визитов')} — кофе в подарок`, sLeftD: 'Штамп ставится за каждую запись',
     sDone: 'Кофе в подарок!', sDoneD: 'Покажите карту в кафе',
-    reset: 'Сбросить демо', tReset: 'Демо сброшено',
+    cab: 'Кабинет ведущего и админа', cabD: 'Подать афишу · публикация в канал', reset: 'Сбросить демо', tReset: 'Демо сброшено',
     rateT: 'Как прошло?', rThanks: 'Спасибо! Поделитесь в Google Maps', rThanksD: 'Отзывы помогают новым гостям найти BORN TO BE.',
     gBtn: 'Оставить отзыв в Google', tGoogle: 'Здесь откроется ваша страница в Google Maps',
     improve: 'Что улучшить?', improvePh: 'Пара слов для команды', send: 'Отправить команде', tSent: 'Спасибо! Передали команде',
@@ -609,7 +609,7 @@ const I18N = {
     card: 'Guest card', cardT: '5 visits — a coffee on us',
     sLeft: n => `${n} more ${n === 1 ? 'visit' : 'visits'} — free coffee`, sLeftD: 'You get a stamp for every sign-up',
     sDone: 'Free coffee!', sDoneD: 'Show this card at the café',
-    reset: 'Reset demo', tReset: 'Demo reset',
+    cab: 'Host & admin cabinet', cabD: 'Submit posters · channel publishing', reset: 'Reset demo', tReset: 'Demo reset',
     rateT: 'How was it?', rThanks: 'Thank you! Share it on Google Maps', rThanksD: 'Reviews help new guests find BORN TO BE.',
     gBtn: 'Leave a Google review', tGoogle: 'Your Google Maps page will open here',
     improve: 'What could be better?', improvePh: 'A few words for the team', send: 'Send to the team', tSent: 'Thanks! Sent to the team',
@@ -769,6 +769,7 @@ const V = {
       ${rows}
       <div class="stamps" role="img" aria-label="${t.card}: ${S.stamps} / 5"><span class="lbl" style="color:var(--amb)">${t.card}</span><h3>${t.cardT}</h3>
         <div class="srow">${stamps}</div><div class="scap ${anim ? 'late' : ''}">${cap}</div></div>
+      <button class="mrow press" data-act="cab" style="margin-top:18px;border-top:1px solid var(--ln)"><span class="tx"><b>${t.cab}</b><small>${t.cabD}</small></span><span style="color:var(--amb);font-size:20px">›</span></button>
       <button class="reset" data-act="reset">${t.reset}</button>`;
   }
 };
@@ -971,6 +972,7 @@ document.addEventListener('click', ev => {
     case 'ev': hap.light(); go('event', { id, from: screen === 'mine' ? 'mine' : 'home' }, { push: true }); break;
     case 'tab': if (v !== screen || hist.length) { hap.sel(); go(v); } break;
     case 'back': back(); break;
+    case 'cab': hap.light(); location.href = 'cabinet.html?app=1'; break;
     case 'lang':
       if (v !== S.lang) { hap.sel(); S.lang = v; save(); render(false); setupButtons(); if (modal) redrawModal(); }
       break;
