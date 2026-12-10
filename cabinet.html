@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0F0D0A">
+<meta name="color-scheme" content="dark">
+<title>BORN TO BE · Кабинет</title>
+<link rel="icon" href="img/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;700&family=Unbounded:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0F0D0A;--sf:#1A1712;--sf2:#221E18;--ln:#2B261F;--tx:#F4EEE4;--tx2:#A89E8F;
+  --amb:#E5A954;--tq:#5ED3CC;--red:#E5735A;--r:22px;--rc:14px;--ease:cubic-bezier(.2,.8,.2,1);
+  --st:calc(var(--tg-safe-area-inset-top,0px) + var(--tg-content-safe-area-inset-top,0px));
+  --sb:calc(var(--tg-safe-area-inset-bottom,0px) + var(--tg-content-safe-area-inset-bottom,0px));
+  --sl:calc(var(--tg-safe-area-inset-left,0px) + var(--tg-content-safe-area-inset-left,0px));
+  --sr:calc(var(--tg-safe-area-inset-right,0px) + var(--tg-content-safe-area-inset-right,0px));
+  --fh:'Unbounded',-apple-system,system-ui,sans-serif;
+  --fb:'Manrope',-apple-system,system-ui,'Segoe UI',Roboto,sans-serif;
+  --bbh:0px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--tx)}
+body{font:400 15px/1.45 var(--fb);-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;overflow-x:hidden;min-height:var(--tg-viewport-stable-height,100dvh)}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation;text-align:inherit}
+button:focus-visible,textarea:focus-visible,input:focus-visible{outline:2px solid var(--amb);outline-offset:2px}
+button:disabled{opacity:.45;pointer-events:none}
+img{display:block;max-width:100%}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.press{transition:transform .22s var(--ease)}
+.press:active{transform:scale(.98)}
+
+/* header */
+#app{max-width:480px;margin:0 auto;padding-left:var(--sl);padding-right:var(--sr)}
+.hdr{position:sticky;top:0;z-index:20;padding:calc(var(--st) + 10px) 16px 10px;background:rgba(15,13,10,.88);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.hrow{display:flex;align-items:center;gap:10px}
+.hback{display:none;width:36px;height:36px;border-radius:999px;background:var(--sf);align-items:center;justify-content:center;flex:none}
+body.web .hback.on{display:flex}
+.brand{display:flex;align-items:center;gap:9px;min-width:0}
+.brand svg{width:28px;height:28px;flex:none}
+.brand b{display:block;font:600 13px/1.1 var(--fh);letter-spacing:.06em;text-transform:uppercase}
+.brand small{display:block;font-size:11px;color:var(--tx2);letter-spacing:.04em;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.clk{margin-left:auto;flex:none;padding:6px 10px;border-radius:999px;border:1px solid var(--amb);color:var(--amb);font-weight:700;font-size:12px;white-space:nowrap}
+.clk[hidden]{display:none}
+.seg[hidden]{display:none}
+.seg{position:relative;display:grid;grid-template-columns:repeat(2,1fr);margin-top:12px;background:var(--sf);border:1px solid var(--ln);border-radius:999px;padding:3px}
+.seg .pill{position:absolute;top:3px;bottom:3px;left:3px;width:calc((100% - 6px)/2);border-radius:999px;background:var(--amb);transform:translateX(calc(var(--i,0)*100%));transition:transform .22s var(--ease)}
+.seg button{position:relative;z-index:1;text-align:center;padding:9px 4px;font-weight:700;font-size:13px;color:var(--tx2);transition:color .22s var(--ease)}
+.seg button.on{color:var(--bg)}
+
+/* screens */
+main{padding:4px 16px calc(var(--sb) + var(--bbh) + 28px)}
+.enter{animation:scr .22s var(--ease)}
+@keyframes scr{from{opacity:0;transform:translateY(8px)}}
+@keyframes fade{to{opacity:1}}
+h2.sec{font:600 17px/1.25 var(--fh);margin:28px 0 12px}
+h2.sec:first-child{margin-top:14px}
+.lbl{font:600 11px/1 var(--fh);letter-spacing:.06em;text-transform:uppercase;color:var(--tx2)}
+.muted{color:var(--tx2)}
+.small{font-size:13px}
+
+/* event rows */
+.feed{list-style:none}
+.ev{border-bottom:1px solid var(--ln)}
+.ev .main{display:flex;gap:14px;width:100%;padding:16px 0;align-items:flex-start}
+.ev .tm{width:58px;flex:none}
+.ev .tm b{display:block;font:600 17px/1 var(--fh)}
+.ev .tm small{display:block;font-size:11px;color:var(--tx2);margin-top:6px}
+.ev .body{flex:1;min-width:0}
+.ev .ttl{font-weight:700;font-size:15px;line-height:1.3;overflow-wrap:anywhere}
+.ev .sub{font-size:13px;color:var(--tx2);margin-top:3px}
+.ev .thumb{width:56px;height:70px;border-radius:12px;overflow:hidden;flex:none;background:var(--sf)}
+.ev .thumb img{width:100%;height:100%;object-fit:cover}
+.ev .chev{color:var(--tx2);align-self:center}
+.day{font:600 11px/1 var(--fh);letter-spacing:.06em;text-transform:uppercase;color:var(--amb);margin:22px 0 2px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tag{display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border-radius:999px;font-size:11px;font-weight:700;border:1px solid var(--ln);color:var(--tx2)}
+.tag.tq{border-color:var(--tq);color:var(--tq)}
+.tag.amb{border-color:var(--amb);color:var(--amb)}
+.tag.red{border-color:var(--red);color:var(--red)}
+.cmt{margin-top:8px;padding:9px 12px;border-radius:12px;background:rgba(229,115,90,.08);border:1px solid rgba(229,115,90,.35);font-size:13px}
+.empty{text-align:center;padding:36px 18px;background:var(--sf);border:1px solid var(--ln);border-radius:var(--r);margin-top:14px}
+.empty h3{font:600 17px/1.3 var(--fh)}
+.empty p{color:var(--tx2);margin-top:8px;font-size:13px}
+.btn2{display:inline-flex;align-items:center;justify-content:center;gap:8px;margin-top:16px;padding:12px 18px;border-radius:999px;background:var(--tx);color:var(--bg);font-weight:700;font-size:14px}
+
+/* cards & buttons */
+.acard{display:flex;gap:14px;align-items:center;width:100%;padding:14px;background:var(--sf);border:1px solid var(--ln);border-radius:var(--r);margin-bottom:10px}
+.acard .ic{width:48px;height:48px;border-radius:16px;background:var(--sf2);display:flex;align-items:center;justify-content:center;color:var(--amb);flex:none;font-size:22px}
+.acard .th{width:48px;height:60px;border-radius:12px;overflow:hidden;flex:none;background:var(--sf2)}
+.acard .th img{width:100%;height:100%;object-fit:cover}
+.acard .tx{flex:1;min-width:0}
+.acard .tx b{display:block;font-weight:700;font-size:15px;overflow-wrap:anywhere}
+.acard .tx small{display:block;font-size:13px;color:var(--tx2);margin-top:2px}
+.acard .chev{color:var(--tx2)}
+.state{padding:14px 16px;background:var(--sf);border:1px solid var(--ln);border-radius:var(--r)}
+.state p{margin-top:8px;font-weight:700}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.b{flex:1 1 0;min-width:0;padding:12px 10px;border-radius:14px;background:var(--sf);border:1px solid var(--ln);font-weight:700;font-size:13px;text-align:center;transition:transform .22s var(--ease)}
+.b:active{transform:scale(.98)}
+.b.amb{background:var(--amb);border-color:var(--amb);color:var(--bg)}
+.b.tq{background:var(--tq);border-color:var(--tq);color:var(--bg)}
+.btnA{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:14px;padding:15px;border-radius:14px;background:var(--amb);color:var(--bg);font-weight:700;font-size:15px}
+
+/* form */
+.ro{margin-top:14px;padding:12px 14px;background:var(--sf);border:1px solid var(--ln);border-radius:16px;font-size:13px;color:var(--tx2)}
+.ro b{display:block;color:var(--tx);font-size:15px;margin-bottom:2px}
+.pv{position:relative;margin-top:14px;border-radius:16px;overflow:hidden;background:var(--sf)}
+.pv canvas{display:block;width:100%;height:auto}
+.pick{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:10px;padding:13px;border-radius:14px;border:1px dashed var(--amb);color:var(--amb);font-weight:700;font-size:14px;cursor:pointer}
+.pick input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.fld{display:block;margin-top:14px}
+.fld>span{display:flex;justify-content:space-between;gap:8px;font-size:13px;font-weight:700;color:var(--tx2);margin-bottom:6px}
+.fld>span i{font-style:normal;font-weight:400}
+.fld input,.fld textarea,.set input{width:100%;min-width:0;padding:12px 14px;border-radius:14px;border:1px solid var(--ln);background:var(--sf);color:var(--tx);font:400 15px/1.4 var(--fb)}
+.fld textarea{min-height:88px;resize:vertical}
+.fld input::placeholder,.fld textarea::placeholder{color:#6d6457}
+.note{margin-top:10px;font-size:12px;color:var(--amb)}
+.set{display:grid;grid-template-columns:1fr 120px;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--ln)}
+.set label{font-size:14px}
+.set input{padding:9px 10px;text-align:center;color-scheme:dark}
+
+/* review */
+.rv img{width:100%;border-radius:16px;background:var(--sf);aspect-ratio:4/5;object-fit:cover;margin-top:14px}
+.rv h3{font:600 19px/1.25 var(--fh);margin-top:16px;overflow-wrap:anywhere}
+.rv .en{color:var(--tx2);margin-top:4px;font-weight:700}
+.rv .d{margin-top:12px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px}
+.rv .d small{display:block;font:600 10px/1 var(--fh);letter-spacing:.06em;color:var(--tx2);margin-bottom:4px}
+.warn{margin-top:12px;padding:10px 12px;border-radius:12px;background:rgba(229,169,84,.08);border:1px solid rgba(229,169,84,.4);color:var(--amb);font-size:13px;font-weight:700}
+
+/* skeleton */
+.sk{border-radius:16px;background:linear-gradient(90deg,var(--sf) 0,var(--sf2) 50%,var(--sf) 100%);background-size:200% 100%;animation:sh 1.2s linear infinite;margin-top:12px}
+@keyframes sh{to{background-position:-200% 0}}
+
+/* modal sheet */
+#modal{position:fixed;left:0;right:0;top:0;height:var(--tg-viewport-height,100dvh);z-index:60;display:none}
+#modal.open{display:block}
+.mbg{position:absolute;inset:0;background:rgba(0,0,0,.6);animation:fade .22s var(--ease) both;opacity:0}
+.sheet{position:absolute;left:0;right:0;bottom:0;max-width:480px;margin:0 auto;max-height:100%;overflow-y:auto;background:var(--sf);border-radius:26px 26px 0 0;border-top:1px solid var(--ln);padding:12px 20px calc(var(--sb) + 22px);animation:up .28s var(--ease)}
+@keyframes up{from{transform:translateY(100%)}}
+.grab{width:40px;height:4px;border-radius:4px;background:var(--ln);margin:0 auto 16px}
+.sheet h3{font:600 20px/1.2 var(--fh)}
+.sheet .s{color:var(--tx2);margin-top:6px;font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}
+.chips button{padding:8px 12px;border-radius:var(--rc);border:1px solid var(--ln);background:var(--bg);font-weight:700;font-size:13px;color:var(--tx2)}
+.chips button.on{background:var(--tx);border-color:var(--tx);color:var(--bg)}
+.sheet textarea{width:100%;min-height:90px;margin-top:12px;padding:12px 14px;border-radius:16px;border:1px solid var(--ln);background:var(--bg);color:var(--tx);font:400 15px/1.4 var(--fb);resize:none}
+
+/* web fallback bottom bar */
+#bb{position:fixed;left:0;right:0;bottom:0;z-index:30;display:none;padding:12px 16px calc(var(--sb) + 14px);background:linear-gradient(180deg,rgba(15,13,10,0),var(--bg) 30%)}
+body.has-bb #bb{display:block}
+#bb .in{max-width:448px;margin:0 auto}
+#bbMain{width:100%;padding:15px;border-radius:14px;font-weight:700;font-size:15px;text-align:center;background:var(--amb);color:var(--bg);transition:transform .22s var(--ease),opacity .2s}
+#bbMain:active{transform:scale(.98)}
+#bbMain.load{opacity:.7;pointer-events:none}
+
+/* toast */
+#toast{position:fixed;left:16px;right:16px;bottom:calc(var(--sb) + var(--bbh) + 18px);z-index:80;max-width:448px;margin:0 auto;padding:13px 16px;border-radius:16px;background:var(--tx);color:var(--bg);font-weight:700;font-size:14px;opacity:0;transform:translateY(10px);pointer-events:none;transition:opacity .22s var(--ease),transform .22s var(--ease)}
+#toast.on{opacity:1;transform:none}
+#toast.err{background:var(--red);color:#fff}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="hdr">
+    <div class="hrow">
+      <button class="hback press" id="hback" data-act="back" aria-label="Назад"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <div class="brand">
+        <svg viewBox="40 40 148 130" aria-hidden="true"><path d="M47 164V73L114 46L145 58.5V49H153V61.7L181 73V164ZM47 73H181" fill="none" stroke="#F4EEE4" stroke-width="9"/></svg>
+        <div><b>Born to be</b><small id="sub">Кабинет</small></div>
+      </div>
+      <span class="clk" id="clk" hidden></span>
+    </div>
+    <nav class="seg" id="tabs" hidden>
+      <span class="pill"></span>
+      <button data-act="tab" data-v="0">Завтра</button><button data-act="tab" data-v="1">Месяц</button>
+    </nav>
+  </header>
+  <main id="main"><div class="sk" style="height:80px"></div><div class="sk" style="height:80px"></div><div class="sk" style="height:80px"></div></main>
+</div>
+<div id="modal"></div>
+<div id="bb"><div class="in"><button id="bbMain"></button></div></div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const API = new URLSearchParams(location.search).get('api') || 'https://btb-publisher.btb-publisher.workers.dev';
+const QS = new URLSearchParams(location.search);
+const AS = QS.get('as') || '';
+const MOCK = QS.get('mock') === '1';
+
+/* ============ Telegram ============ */
+const tg = window.Telegram && window.Telegram.WebApp;
+const inTG = !!(tg && tg.initData);
+const can = v => inTG && tg.isVersionAtLeast(v);
+if (inTG) {
+  tg.ready(); tg.expand();
+  if (can('6.1')) { tg.setHeaderColor('#0F0D0A'); tg.setBackgroundColor('#0F0D0A'); }
+  if (can('7.10')) tg.setBottomBarColor('#0F0D0A');
+  if (can('7.7')) tg.disableVerticalSwipes();
+} else document.body.classList.add('web');
+const hap = {
+  light: () => can('6.1') && tg.HapticFeedback.impactOccurred('light'),
+  ok: () => can('6.1') && tg.HapticFeedback.notificationOccurred('success'),
+  err: () => can('6.1') && tg.HapticFeedback.notificationOccurred('error')
+};
+
+/* ============ Утилиты ============ */
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const nm = (x, l = 'ru') => typeof x === 'string' ? x : (x && (x[l] || x.ru || x.en)) || '';
+const MON = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
+const fmtDay = d => { const [y, m, dd] = d.split('-'); const wd = new Date(+y, m - 1, +dd).toLocaleDateString('ru', { weekday: 'short' }); return `${+dd} ${MON[m - 1]}, ${wd}`; };
+const ddmm = d => { const [, m, dd] = d.split('-'); return `${dd}.${m}`; };
+const span = e => e.start + (e.end ? '–' + e.end : '');
+const ST = {
+  waiting: ['⏳', 'ждём афишу', ''], submitted: ['🕓', 'на проверке', 'amb'], returned: ['✏️', 'нужно исправить', 'red'],
+  approved: ['✅', 'одобрена', ''], published: ['📢', 'опубликована', 'tq'], skipped: ['⏭', 'пропущена', '']
+};
+const pill = s => { const x = ST[s] || ['', s, '']; return `<span class="tag ${x[2]}">${x[0]} ${esc(x[1])}</span>`; };
+const chev = '<svg class="i chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>';
+// shortcut: «завтра» по часам устройства, а не по таймзоне площадки; поправить, если ведущие не на Бали
+const tomorrow = () => { const d = new Date(Date.now() + 864e5); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+
+let toastT;
+function toast(msg, err) {
+  const el = $('toast');
+  el.textContent = msg;
+  el.classList.toggle('err', !!err);
+  el.classList.add('on');
+  clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), err ? 3600 : 2400);
+}
+const fail = e => { hap.err(); toast(e && e.message ? e.message : 'Ошибка сети', true); };
+
+/* ============ API ============ */
+async function api(method, path, body) {
+  if (MOCK) return mockApi(method, path, body);
+  const headers = {};
+  if (inTG) headers['X-Init-Data'] = tg.initData; else if (AS) headers['X-Demo-As'] = AS;
+  const opts = { method, headers };
+  if (body instanceof FormData) opts.body = body;
+  else if (body !== undefined) { headers['Content-Type'] = 'application/json'; opts.body = JSON.stringify(body); }
+  let r;
+  try { r = await fetch(API + path, opts); } catch (e) { throw new Error('Нет связи с сервером'); }
+  let j = null;
+  try { j = await r.json(); } catch (e) {}
+  if (!r.ok || (j && j.error)) throw new Error((j && j.error) || `Ошибка сервера (${r.status})`);
+  return j || {};
+}
+
+/* ============ Состояние и роутер ============ */
+let me = null, hostEvents = [], board = null, settings = null;
+let screen = 'loading', params = {}, hist = [], tab = 0;
+const demoOn = () => !!(board ? board.demo : me && me.demo && me.demo.active);
+
+function chrome() {
+  const clock = board ? board.clock : me && me.demo && me.demo.clock;
+  $('clk').hidden = !(demoOn() && clock);
+  $('clk').textContent = 'Демо-время: ' + (clock || '');
+  $('sub').textContent = !me ? 'Кабинет' : me.role === 'admin' ? 'Админ-кабинет' : me.role === 'host' ? 'Кабинет ведущего · ' + nm(me.name) : 'Кабинет';
+  const seg = $('tabs');
+  seg.hidden = screen !== 'host';
+  seg.style.setProperty('--i', tab);
+  seg.querySelectorAll('button').forEach(b => b.classList.toggle('on', +b.dataset.v === tab));
+}
+function render(anim = true) {
+  chrome();
+  const m = $('main');
+  m.innerHTML = V[screen]();
+  m.classList.remove('enter');
+  if (anim) { void m.offsetWidth; m.classList.add('enter'); }
+  if (screen === 'form') bindForm();
+}
+function go(name, p = {}, push = false) {
+  if (push) hist.push({ name: screen, params }); else hist = [];
+  screen = name; params = p;
+  render(); window.scrollTo(0, 0); setupButtons();
+}
+function back() {
+  if (modalOpen) return closeModal();
+  const prev = hist.pop();
+  if (!prev) return;
+  hap.light();
+  screen = prev.name; params = prev.params;
+  render(); window.scrollTo(0, 0); setupButtons();
+}
+
+/* ============ Кнопки: Telegram или свои ============ */
+const bbMain = $('bbMain');
+let mainH = null, backOn = false, busy = false;
+const BTN = {
+  form: () => ({ text: 'Отправить на проверку', fn: submitPoster }),
+  review: () => ({ text: '✅ Одобрить', fn: () => approve(params.id) }),
+  settings: () => ({ text: 'Сохранить', fn: saveSettings })
+};
+function setupButtons() {
+  const main = modalOpen ? null : BTN[screen] ? BTN[screen]() : null;
+  const showBack = modalOpen || hist.length > 0;
+  if (inTG) {
+    if (can('6.0')) {
+      const MB = tg.MainButton;
+      if (mainH) MB.offClick(mainH);
+      mainH = null;
+      if (main) {
+        mainH = main.fn;
+        MB.setParams({ text: main.text, color: '#E5A954', text_color: '#0F0D0A', is_active: true, is_visible: true });
+        MB.onClick(mainH);
+      } else MB.hide();
+    }
+    if (can('6.1')) {
+      if (backOn) tg.BackButton.offClick(back);
+      backOn = showBack;
+      if (showBack) { tg.BackButton.onClick(back); tg.BackButton.show(); } else tg.BackButton.hide();
+    }
+  } else {
+    document.body.classList.toggle('has-bb', !!main);
+    if (main) { bbMain.textContent = main.text; bbMain.onclick = main.fn; }
+    document.body.style.setProperty('--bbh', main ? $('bb').offsetHeight + 'px' : '0px');
+    $('hback').classList.toggle('on', showBack);
+  }
+}
+function progress(on) {
+  if (inTG) { if (can('6.0')) on ? tg.MainButton.showProgress(false) : tg.MainButton.hideProgress(); }
+  else { bbMain.classList.toggle('load', on); if (on) bbMain.textContent = '···'; }
+}
+
+/* ============ Экраны ============ */
+const evRow = (e, opts = {}) => `
+  <li class="ev"><button class="main press" ${opts.act ? `data-act="${opts.act}" data-id="${esc(e.id)}"` : 'disabled style="opacity:1"'}>
+    <div class="tm"><b>${esc(e.start)}</b>${e.end ? `<small>до ${esc(e.end)}</small>` : ''}</div>
+    <div class="body">
+      <div class="ttl">${esc(nm(e.title))}</div>
+      <div class="sub">${esc([nm(e.place), opts.host && e.host ? nm(e.host) : ''].filter(Boolean).join(' · '))}</div>
+      <div class="tags">${pill(e.status)}</div>
+      ${e.status === 'returned' && e.comment ? `<div class="cmt">💬 ${esc(e.comment)}</div>` : ''}
+    </div>
+    ${e.photoUrl ? `<div class="thumb"><img src="${esc(e.photoUrl)}" alt="" loading="lazy"></div>` : opts.act ? chev : ''}
+  </button></li>`;
+const editable = s => s === 'waiting' || s === 'returned' || s === 'skipped';
+
+const V = {
+  loading: () => '<div class="sk" style="height:80px"></div><div class="sk" style="height:80px"></div><div class="sk" style="height:80px"></div>',
+  error: () => `<div class="empty"><h3>Не удалось загрузить</h3><p>${esc(params.msg)}</p><button class="btn2 press" data-act="retry">Повторить</button></div>`,
+  guest: () => `<div class="empty"><h3>Привет! 👋</h3><p>Вы ещё не привязаны как ведущий. Нажмите /start в боте — администратор подтвердит.</p></div>`,
+
+  host() {
+    const t = tomorrow();
+    const list = [...hostEvents].sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start));
+    const rows = e => evRow(e, { act: editable(e.status) ? 'edit' : '' });
+    if (tab === 0) {
+      const tm = list.filter(e => e.date === t);
+      return `<h2 class="sec">Завтра, ${esc(fmtDay(t))}</h2>` + (tm.length
+        ? `<ul class="feed">${tm.map(rows).join('')}</ul>`
+        : '<div class="empty"><h3>Завтра у вас нет занятий</h3><p>Загляните во вкладку «Месяц».</p></div>');
+    }
+    if (!list.length) return '<div class="empty"><h3>Занятий пока нет</h3><p>Расписание на месяц появится здесь.</p></div>';
+    let out = '', day = '';
+    list.forEach(e => {
+      if (e.date !== day) { out += (day ? '</ul>' : '') + `<div class="day">${esc(fmtDay(e.date))}</div><ul class="feed">`; day = e.date; }
+      out += rows(e);
+    });
+    return out + '</ul>';
+  },
+
+  form() {
+    const e = hostEvents.find(x => x.id === params.id) || {};
+    const p = e.poster || {};
+    const f = (id, label, val, area, req) => `<label class="fld"><span>${label}${area ? `<i id="${id}C">0/300</i>` : ''}</span>${area
+      ? `<textarea id="${id}" maxlength="300" rows="3">${esc(val)}</textarea>`
+      : `<input id="${id}" maxlength="80" value="${esc(val)}" ${req ? 'required' : ''} autocomplete="off">`}</label>`;
+    return `<h2 class="sec">Афиша</h2>
+      <div class="ro"><b>${esc(nm(e.title))}</b>${esc(ddmm(e.date || '0000-00-00'))} · ${esc(span(e))} · ${esc(nm(e.place))} · ${esc(nm(me.name))}</div>
+      ${e.status === 'returned' && e.comment ? `<div class="cmt">💬 Комментарий админа: ${esc(e.comment)}</div>` : ''}
+      <div class="pv"><canvas id="pv" width="1024" height="1280" aria-label="Предпросмотр афиши"></canvas></div>
+      <label class="pick press">📷 <span id="pickT">Выбрать фото</span><input type="file" id="photo" accept="image/*"></label>
+      ${f('tRu', 'Название (RU) *', p.titleRu || nm(e.title, 'ru'), false, true)}
+      ${f('tEn', 'Название (EN)', p.titleEn || '')}
+      ${f('dRu', 'Описание (RU)', p.descRu || '', true)}
+      ${f('dEn', 'Описание (EN)', p.descEn || '', true)}
+      <p class="note">Без EN-версии администратор вернёт афишу</p>`;
+  },
+
+  admin() {
+    const b = board;
+    if (!b) return V.loading();
+    const evs = [...(b.events || [])].sort((x, y) => x.start.localeCompare(y.start));
+    const q = evs.filter(e => e.status === 'submitted');
+    const paused = b.paused != null ? b.paused : /пауз/i.test(b.state || '');
+    return `<h2 class="sec">${b.date ? 'Завтра, ' + esc(fmtDay(b.date)) : 'Публикации'}</h2>
+      <div class="state"><span class="lbl">Состояние</span><p>${esc(b.state || '—')}</p>
+        ${b.demo && b.clock ? `<div class="tags"><span class="tag amb">Демо-время: ${esc(b.clock)}</span></div>` : ''}</div>
+      <div class="btns">
+        <button class="b amb" data-act="run" data-v="start">▶️ Начать сейчас</button>
+        <button class="b" data-act="run" data-v="${paused ? 'resume' : 'pause'}">${paused ? '▶️ Продолжить' : '⏸ Пауза'}</button>
+        <button class="b" data-act="run" data-v="skip" ${b.waitingId ? '' : 'disabled'}>⏭ Пропустить ожидание</button>
+      </div>
+      <h2 class="sec">На проверке · ${q.length}</h2>
+      ${q.length ? q.map(e => `<button class="acard press" data-act="review" data-id="${esc(e.id)}">
+          <div class="th">${e.photoUrl ? `<img src="${esc(e.photoUrl)}" alt="">` : ''}</div>
+          <div class="tx"><b>${esc(e.start)} · ${esc((e.poster && e.poster.titleRu) || nm(e.title))}</b><small>${esc(e.host ? nm(e.host) : 'без ведущего')}${missing(e).length ? ' · ⚠️ неполная' : ''}</small></div>${chev}</button>`).join('')
+        : '<p class="muted small">Новых афиш нет.</p>'}
+      <h2 class="sec">Расписание</h2>
+      ${evs.length ? `<ul class="feed">${evs.map(e => evRow(e, { host: true, act: e.status === 'submitted' ? 'review' : '' })).join('')}</ul>` : '<p class="muted small">На завтра занятий нет.</p>'}
+      <h2 class="sec">Демо</h2>
+      <div class="btns">
+        <button class="b" data-act="demo" data-v="normal">🎬 Запустить демо</button>
+        <button class="b" data-act="demo" data-v="late">🎬 Демо: опоздание</button>
+      </div>
+      <div class="btns"><button class="b" data-act="demoStop" ${b.demo ? '' : 'disabled'}>⏹ Остановить</button></div>
+      <h2 class="sec">Настройки</h2>
+      <button class="acard press" data-act="settings"><div class="ic">⚙️</div><div class="tx"><b>Время и интервалы</b><small>Напоминания, окно публикаций, паузы</small></div>${chev}</button>`;
+  },
+
+  review() {
+    const e = (board && board.events || []).find(x => x.id === params.id);
+    if (!e) return '<div class="empty"><h3>Афиша не найдена</h3><p>Возможно, её уже обработали.</p></div>';
+    const p = e.poster || {};
+    const w = missing(e);
+    const d = (l, v) => `<div class="d"><small>${l}</small>${v ? esc(v) : '<span class="muted">—</span>'}</div>`;
+    return `<div class="rv">
+      ${e.photoUrl ? `<img src="${esc(e.photoUrl)}" alt="Афиша">` : ''}
+      <h3>${esc(p.titleRu || nm(e.title))}</h3>
+      <div class="en">${p.titleEn ? esc(p.titleEn) : '<span class="muted">EN-название не указано</span>'}</div>
+      <p class="muted small" style="margin-top:6px">${esc(span(e))} · ${esc(nm(e.place))}${e.host ? ' · ' + esc(nm(e.host)) : ''}</p>
+      ${w.length ? `<div class="warn">${w.map(esc).join('<br>')}</div>` : ''}
+      ${d('ОПИСАНИЕ RU', p.descRu)}${d('DESCRIPTION EN', p.descEn)}
+      <div class="btns"><button class="b tq" data-act="approve" data-id="${esc(e.id)}">✅ Одобрить</button><button class="b" data-act="ret" data-id="${esc(e.id)}">✏️ Вернуть</button></div></div>`;
+  },
+
+  settings() {
+    if (!settings) return V.loading();
+    const T = [['remind1', 'Первое напоминание'], ['deadline', 'Дедлайн афиш'], ['adminRemindFrom', 'Напоминать админу с'],
+      ['publishStart', 'Начало публикаций'], ['publishEnd', 'Конец публикаций'], ['warnAt', 'Предупреждение'], ['skipAt', 'Автопропуск']];
+    const N = [['minGap', 'Мин. пауза, мин'], ['maxGap', 'Макс. пауза, мин'], ['jitter', 'Разброс, мин']];
+    return `<h2 class="sec">Настройки</h2>
+      ${T.map(([k, l]) => `<div class="set"><label for="s_${k}">${l}</label><input type="time" id="s_${k}" value="${esc(settings[k] || '')}"></div>`).join('')}
+      ${N.map(([k, l]) => `<div class="set"><label for="s_${k}">${l}</label><input type="number" inputmode="numeric" min="0" max="120" id="s_${k}" value="${esc(settings[k])}"></div>`).join('')}`;
+  }
+};
+function missing(e) {
+  const p = e.poster || {}, w = [];
+  if (!p.titleEn) w.push('⚠️ нет EN-названия');
+  if (!p.descRu) w.push('⚠️ нет RU-описания');
+  if (!p.descEn) w.push('⚠️ нет EN-описания');
+  return w;
+}
+
+/* ============ Загрузка ============ */
+async function loadMe() { me = await api('GET', '/api/me'); }
+async function loadHost() { hostEvents = (await api('GET', '/api/host/events')).events || []; }
+async function loadBoard() { board = await api('GET', '/api/admin/board'); }
+async function boot() {
+  screen = 'loading'; render(false);
+  try {
+    await loadMe();
+    if (me.role === 'admin') { await loadBoard(); go('admin'); }
+    else if (me.role === 'host') { await loadHost(); go('host'); }
+    else go('guest');
+  } catch (e) { go('error', { msg: e.message }); }
+}
+// пока идёт демо — обновляемся каждые 2 с; экраны с вводом не перерисовываем
+let polling = false;
+setInterval(async () => {
+  if (polling || !me || !demoOn() || document.hidden) return;
+  polling = true;
+  try {
+    if (me.role === 'admin') await loadBoard();
+    else { await loadMe(); if (me.role === 'host') await loadHost(); }
+    if (screen === 'admin' || screen === 'host') render(false); else chrome();
+  } catch (e) {} finally { polling = false; }
+}, 2000);
+
+/* ============ Ведущий: форма и афиша ============ */
+let photo = null, drawQ = 0;
+const fontsReady = Promise.all([
+  document.fonts.load('600 88px Unbounded', 'AБ'), document.fonts.load('700 34px Manrope', 'AБ'), document.fonts.load('400 38px Manrope', 'AБ')
+]).catch(() => {});
+
+function bindForm() {
+  photo = null;
+  const upd = () => { ['dRu', 'dEn'].forEach(id => { $(id + 'C').textContent = $(id).value.length + '/300'; }); schedule(); };
+  ['tRu', 'tEn', 'dRu', 'dEn'].forEach(id => $(id).addEventListener('input', upd));
+  $('photo').addEventListener('change', async ev => {
+    const file = ev.target.files && ev.target.files[0];
+    if (!file) return;
+    const img = new Image();
+    img.src = URL.createObjectURL(file);
+    try { await img.decode(); photo = img; $('pickT').textContent = 'Заменить фото'; hap.light(); schedule(); }
+    catch (e) { toast('Не удалось открыть фото', true); }
+  });
+  upd();
+  fontsReady.then(schedule);
+}
+function schedule() { if (drawQ) return; drawQ = requestAnimationFrame(() => { drawQ = 0; const cv = $('pv'); if (cv) drawPoster(cv); }); }
+
+function drawPoster(cv) {
+  const e = hostEvents.find(x => x.id === params.id) || {};
+  const W = 1024, H = 1280, x = cv.getContext('2d');
+  x.setTransform(1, 0, 0, 1, 0, 0);
+  x.fillStyle = '#221E18'; x.fillRect(0, 0, W, H);
+  if (photo) {
+    const s = Math.max(W / photo.naturalWidth, H / photo.naturalHeight);
+    const w = photo.naturalWidth * s, h = photo.naturalHeight * s;
+    x.drawImage(photo, (W - w) / 2, (H - h) / 2, w, h);
+  } else {
+    x.fillStyle = '#6d6457'; x.font = '700 40px Manrope, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.fillText('Добавьте фото', W / 2, H * 0.62);
+  }
+  const g = x.createLinearGradient(0, 0, 0, H * 0.45);
+  g.addColorStop(0, 'rgba(0,0,0,.55)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+  x.fillStyle = g; x.fillRect(0, 0, W, H * 0.45);
+
+  x.strokeStyle = x.fillStyle = '#fff'; x.lineWidth = 3; x.lineCap = x.lineJoin = 'round';
+  x.shadowColor = 'rgba(0,0,0,.25)'; x.shadowBlur = 8;
+  // календарь
+  x.beginPath(); x.roundRect(152, 50, 56, 54, 7); x.moveTo(152, 64); x.lineTo(208, 64);
+  x.moveTo(166, 42); x.lineTo(166, 56); x.moveTo(194, 42); x.lineTo(194, 56); x.stroke();
+  for (let r = 0; r < 3; r++) for (let c = 0; c < 5; c++) { x.beginPath(); x.arc(162 + c * 9, 76 + r * 9, 2.1, 0, 7); x.fill(); }
+  // метка: залитая капля с отверстием
+  const R = 24, cx = 512, cy = 68, d = 36, th = Math.acos(R / d);
+  x.beginPath(); x.moveTo(cx, cy + d); x.arc(cx, cy, R, Math.PI / 2 + th, Math.PI / 2 - th); x.closePath();
+  x.moveTo(cx + 9, cy); x.arc(cx, cy, 9, 0, Math.PI * 2); x.fill('evenodd');
+  // коробка для донатов с сердцем
+  x.beginPath(); x.moveTo(848, 66); x.lineTo(834, 66); x.lineTo(834, 104); x.lineTo(886, 104); x.lineTo(886, 66); x.lineTo(872, 66);
+  x.moveTo(874, 97); x.lineTo(880, 97); x.lineTo(880, 91); x.stroke();
+  x.beginPath(); const hx = 860, hy = 56;
+  x.moveTo(hx, hy + 7); x.bezierCurveTo(hx - 15, hy - 3, hx - 8, hy - 16, hx, hy - 7); x.bezierCurveTo(hx + 8, hy - 16, hx + 15, hy - 3, hx, hy + 7); x.stroke();
+
+  x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.font = '700 34px Manrope, sans-serif';
+  x.fillText(`${ddmm(e.date || '0000-00-00')} · ${e.start || ''}`, 180, 150);
+  x.fillText('BORN TO BE COMPLEX', 512, 150);
+  x.fillText('FREE', 860, 150);
+
+  const title = (($('tEn').value.trim() || $('tRu').value.trim()) || nm(e.title, 'en')).toUpperCase();
+  const { size, lines } = fitTitle(x, title, 900);
+  x.font = `600 ${size}px Unbounded, sans-serif`;
+  const lh = size * 1.08;
+  lines.forEach((l, i) => x.fillText(l, 512, 240 + i * lh));
+  const lastY = 240 + (lines.length - 1) * lh;
+  const wide = Math.max(...lines.map(l => x.measureText(l).width)) > 660;
+  x.textAlign = 'right'; x.font = '400 38px Manrope, sans-serif';
+  x.fillText(hostLatin(e), 910, lastY + size * 0.4 + (wide ? 30 : 0));
+  x.shadowBlur = 0;
+}
+// самый крупный кегль от 88px, при котором название влезает в 1, а затем в 2 строки
+function fitTitle(x, t, max) {
+  const words = t.split(/\s+/).filter(Boolean);
+  for (let s = 88; s >= 36; s -= 2) {
+    x.font = `600 ${s}px Unbounded, sans-serif`;
+    if (x.measureText(t).width <= max) return { size: s, lines: [t] };
+    let best = null;
+    for (let i = 1; i < words.length; i++) {
+      const a = words.slice(0, i).join(' '), b = words.slice(i).join(' ');
+      const w = Math.max(x.measureText(a).width, x.measureText(b).width);
+      if (w <= max && (!best || w < best.w)) best = { w, lines: [a, b] };
+    }
+    if (best) return { size: s, lines: best.lines };
+  }
+  return { size: 36, lines: [t] };
+}
+const hostLatin = e => nm(me && me.name, 'en') || nm(e.host, 'en');
+
+async function submitPoster() {
+  if (busy) return;
+  const v = id => $(id).value.trim();
+  if (!photo) { hap.err(); toast('Добавьте фото для афиши', true); return; }
+  if (!v('tRu')) { hap.err(); toast('Укажите название (RU)', true); $('tRu').focus(); return; }
+  busy = true; progress(true);
+  try {
+    drawPoster($('pv'));
+    const blob = await new Promise((res, rej) => $('pv').toBlob(b => b ? res(b) : rej(new Error('Не удалось собрать афишу')), 'image/jpeg', 0.88));
+    const fd = new FormData();
+    fd.append('photo', blob, 'poster.jpg');
+    fd.append('titleRu', v('tRu')); fd.append('titleEn', v('tEn')); fd.append('descRu', v('dRu')); fd.append('descEn', v('dEn'));
+    await api('POST', `/api/host/events/${encodeURIComponent(params.id)}/poster`, fd);
+    hap.ok(); toast('Афиша отправлена на проверку');
+    await loadHost().catch(() => {});
+    busy = false; progress(false); back();
+  } catch (e) { fail(e); }
+  finally { busy = false; progress(false); setupButtons(); }
+}
+
+/* ============ Админ: действия ============ */
+async function act(fn, okMsg, after) {
+  if (busy) return;
+  busy = true;
+  try { await fn(); hap.ok(); if (okMsg) toast(okMsg); await loadBoard(); if (after) after(); else render(false); }
+  catch (e) { fail(e); }
+  finally { busy = false; }
+}
+const approve = id => act(() => api('POST', `/api/admin/posters/${encodeURIComponent(id)}/approve`), 'Афиша одобрена', () => { if (screen === 'review') back(); else render(false); });
+const runCmd = v => act(() => api('POST', `/api/admin/run/${v}`), { start: 'Публикации запущены', pause: 'Пауза', resume: 'Продолжаем', skip: 'Ожидание пропущено' }[v]);
+const startDemo = sc => act(() => api('POST', '/api/admin/demo', { scenario: sc }), sc === 'late' ? 'Демо «опоздание» запущено' : 'Демо запущено');
+const stopDemo = () => act(() => api('POST', '/api/admin/demo/stop'), 'Демо остановлено');
+async function openSettings() {
+  settings = null; go('settings', {}, true);
+  try { settings = await api('GET', '/api/admin/settings'); if (screen === 'settings') render(false); }
+  catch (e) { fail(e); back(); }
+}
+async function saveSettings() {
+  if (busy || !settings) return;
+  const out = {};
+  for (const k of Object.keys(settings)) {
+    const el = $('s_' + k);
+    if (!el) { out[k] = settings[k]; continue; }
+    if (el.type === 'number') { const n = Number(el.value); if (el.value === '' || !Number.isFinite(n) || n < 0) { toast('Проверьте числа', true); el.focus(); return; } out[k] = n; }
+    else { if (!/^\d{2}:\d{2}$/.test(el.value)) { toast('Укажите время', true); el.focus(); return; } out[k] = el.value; }
+  }
+  if (out.minGap > out.maxGap) { toast('Мин. пауза больше максимальной', true); return; }
+  busy = true; progress(true);
+  try { await api('PUT', '/api/admin/settings', out); settings = out; hap.ok(); toast('Настройки сохранены'); busy = false; progress(false); back(); }
+  catch (e) { fail(e); }
+  finally { busy = false; progress(false); setupButtons(); }
+}
+
+/* ============ Вернуть: шторка ============ */
+let modalOpen = false;
+const REASONS = ['Добавьте EN-версию', 'Поправьте описание', 'Замените фото'];
+function openReturn(id) {
+  modalOpen = true;
+  const m = $('modal');
+  m.innerHTML = `<div class="mbg" data-act="close"></div><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="rtH">
+    <div class="grab"></div><h3 id="rtH">Вернуть ведущему</h3><p class="s">Ведущий увидит комментарий и пришлёт исправленную афишу.</p>
+    <div class="chips">${REASONS.map(r => `<button data-act="reason">${esc(r)}</button>`).join('')}</div>
+    <textarea id="rtC" maxlength="300" placeholder="Комментарий для ведущего"></textarea>
+    <button class="btnA press" data-act="doReturn" data-id="${esc(id)}">✏️ Вернуть</button></div>`;
+  m.classList.add('open');
+  setupButtons();
+}
+function closeModal() { modalOpen = false; $('modal').classList.remove('open'); $('modal').innerHTML = ''; setupButtons(); }
+function doReturn(id) {
+  const comment = $('rtC').value.trim();
+  if (!comment) { hap.err(); toast('Напишите, что поправить', true); return; }
+  act(() => api('POST', `/api/admin/posters/${encodeURIComponent(id)}/return`, { comment }), 'Афиша возвращена ведущему', () => { closeModal(); if (screen === 'review') back(); else render(false); });
+}
+
+/* ============ Клики ============ */
+document.addEventListener('click', ev => {
+  const el = ev.target.closest('[data-act]');
+  if (!el) return;
+  const a = el.dataset.act, id = el.dataset.id, v = el.dataset.v;
+  switch (a) {
+    case 'back': back(); break;
+    case 'retry': boot(); break;
+    case 'tab': if (+v !== tab) { tab = +v; hap.light(); render(false); } break;
+    case 'edit': hap.light(); go('form', { id }, true); break;
+    case 'review': hap.light(); go('review', { id }, true); break;
+    case 'approve': approve(id); break;
+    case 'ret': hap.light(); openReturn(id); break;
+    case 'reason': {
+      const t = $('rtC'), r = el.textContent;
+      el.classList.toggle('on');
+      t.value = el.classList.contains('on') ? (t.value.trim() ? t.value.trim() + '. ' : '') + r : t.value.replace(r, '').replace(/^[\s.]+|[\s.]+$/g, '').replace(/\.\s*\./g, '.');
+      break;
+    }
+    case 'doReturn': doReturn(id); break;
+    case 'close': closeModal(); break;
+    case 'run': runCmd(v); break;
+    case 'demo': startDemo(v); break;
+    case 'demoStop': stopDemo(); break;
+    case 'settings': hap.light(); openSettings(); break;
+  }
+});
+
+/* ============ Мок API (?mock=1) — для проверки без воркера ============ */
+let mockApi = null;
+if (MOCK) {
+  const P = f => 'img/demo-posters/' + f;
+  const pl = { roof: { ru: 'Крыша', en: 'Rooftop' }, cafe: { ru: 'Кафе', en: 'Café' }, hall: { ru: 'Зал', en: 'Studio' } };
+  const H = { dari: { ru: 'Дари', en: 'Dari' }, dmitry: { ru: 'Дмитрий', en: 'Dmitry' }, marina: { ru: 'Марина', en: 'Marina' }, elena: { ru: 'Елена', en: 'Elena' }, alexander: { ru: 'Александр', en: 'Alexander' } };
+  const ev = (id, date, start, end, ru, en, place, hostId, status, photo, poster, comment) =>
+    ({ id, date, start, end, title: { ru, en }, place, hostId, host: hostId ? H[hostId] : null, status, comment: comment || null, poster: poster || null, photoUrl: photo ? P(photo) : null });
+  const full = (ru, en) => ({ titleRu: ru, titleEn: en, descRu: 'Мягкая практика для любого уровня. Коврики есть на месте.', descEn: 'A gentle practice for all levels. Mats provided.' });
+  const D = '2026-12-11';
+  const db = {
+    events: [
+      ev('e1', D, '10:30', '11:30', 'Smart Yoga', 'Smart Yoga', pl.roof, 'dari', 'published', '1030-yoga.jpg', full('Smart Yoga', 'Smart Yoga')),
+      ev('e2', D, '11:00', null, 'Бранч', 'Brunch', pl.cafe, 'dmitry', 'approved', '1100-brunch.jpg', full('Бранч', 'Brunch')),
+      ev('e3', D, '12:30', '13:30', 'Пилатес', 'Pilates', pl.roof, 'marina', 'waiting'),
+      ev('e4', D, '14:00', '15:00', 'Махалакшми', 'Mahalakshmi', pl.hall, null, 'submitted', '1400-mahalakshmi.jpg', { titleRu: 'Махалакшми', titleEn: 'Mahalakshmi', descRu: 'Практика благодарности и изобилия.', descEn: '' }),
+      ev('e5', D, '17:00', '18:00', 'Атма Крия', 'Atma Kriya', pl.roof, null, 'submitted', '1700-atma.jpg', full('Атма Крия', 'Atma Kriya')),
+      ev('e6', D, '17:30', '18:30', 'Сансет гонг', 'Sunset Gong', pl.roof, 'elena', 'returned', '1730-gong.jpg', { titleRu: 'Сансет гонг', titleEn: '', descRu: 'Звуковая медитация на закате.', descEn: '' }, 'Добавьте EN-версию'),
+      ev('e7', D, '18:30', '19:30', 'Дыхание', 'Breathwork', pl.hall, 'alexander', 'waiting'),
+      ev('e8', D, '19:30', null, 'Киноужин', 'Movie dinner', pl.cafe, null, 'waiting'),
+      ev('m1', '2026-12-15', '12:30', '13:30', 'Пилатес', 'Pilates', pl.roof, 'marina', 'waiting'),
+      ev('m2', '2026-12-22', '09:00', '10:00', 'Пилатес на рассвете', 'Sunrise Pilates', pl.roof, 'marina', 'waiting')
+    ],
+    state: 'Ждём 12:00 — начало публикаций', paused: false, demo: null,
+    settings: { remind1: '11:00', deadline: '11:30', adminRemindFrom: '11:30', publishStart: '12:00', publishEnd: '14:00', warnAt: '13:30', skipAt: '14:10', minGap: 5, maxGap: 15, jitter: 2 }
+  };
+  // демо-часы: 1 реальная секунда = 1 минута, старт с 12:25
+  const clock = () => { if (!db.demo) return null; const m = 12 * 60 + 25 + Math.floor((Date.now() - db.demo.t) / 1000); return `${String(Math.floor(m / 60) % 24).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; };
+  const who = () => AS === 'admin' ? { role: 'admin', name: 'Админ', hostId: null }
+    : AS.startsWith('host:') && H[AS.slice(5)] ? { role: 'host', name: H[AS.slice(5)], hostId: AS.slice(5) } : { role: 'guest', name: 'Гость', hostId: null };
+  const find = id => { const e = db.events.find(x => x.id === id); if (!e) throw new Error('Событие не найдено'); return e; };
+  const pub = e => { const { hostId, ...r } = e; return r; };
+  mockApi = async (method, path, body) => {
+    await new Promise(r => setTimeout(r, 180));
+    const u = who(), m = path.match(/^\/api\/(host|admin)\/(\w+)(?:\/([^/]+))?(?:\/(\w+))?/);
+    if (path === '/api/me') return { ...u, demo: { active: !!db.demo, clock: clock() } };
+    if (m && m[1] === 'admin' && u.role !== 'admin') throw new Error('Нет доступа');
+    if (path === '/api/host/events') return { events: db.events.filter(e => e.hostId === u.hostId).map(pub) };
+    if (m && m[2] === 'events' && m[4] === 'poster') {
+      const e = find(decodeURIComponent(m[3]));
+      if (e.hostId !== u.hostId) throw new Error('Это не ваше занятие');
+      if (!body.get('titleRu')) throw new Error('Нет названия');
+      e.poster = { titleRu: body.get('titleRu'), titleEn: body.get('titleEn'), descRu: body.get('descRu'), descEn: body.get('descEn') };
+      e.photoUrl = URL.createObjectURL(body.get('photo')); e.status = 'submitted'; e.comment = null;
+      return { ok: true, status: 'submitted' };
+    }
+    const tm = () => db.events.filter(e => e.date === D).sort((a, b) => a.start.localeCompare(b.start));
+    if (path === '/api/admin/board') { const w = tm().find(e => e.status === 'waiting'); return JSON.parse(JSON.stringify({ date: D, clock: clock(), demo: !!db.demo, paused: db.paused, state: db.state, waitingId: w ? w.id : null, events: tm().map(pub) })); }
+    if (m && m[2] === 'posters') {
+      const e = find(decodeURIComponent(m[3]));
+      if (m[4] === 'approve') { e.status = 'approved'; return { ok: true }; }
+      if (m[4] === 'return') { e.status = 'returned'; e.comment = body.comment; return { ok: true }; }
+    }
+    if (m && m[2] === 'run') {
+      const c = m[3];
+      if (c === 'start') { const a = tm().find(e => e.status === 'approved'); if (a) a.status = 'published'; db.paused = false; db.state = 'Публикуем · следующая через ~5 мин'; }
+      if (c === 'pause') { db.paused = true; db.state = 'Пауза — публикации остановлены'; }
+      if (c === 'resume') { db.paused = false; db.state = 'Публикуем · следующая через ~5 мин'; }
+      if (c === 'skip') { const w = tm().find(e => e.status === 'waiting'); if (w) w.status = 'skipped'; }
+      return { ok: true };
+    }
+    if (path === '/api/admin/demo') { db.demo = { t: Date.now(), sc: body.scenario }; db.state = body.scenario === 'late' ? 'Демо: ведущий опаздывает с афишей' : 'Демо: идёт публикация'; return { ok: true }; }
+    if (path === '/api/admin/demo/stop') { db.demo = null; db.state = 'Ждём 12:00 — начало публикаций'; return { ok: true }; }
+    if (path === '/api/admin/settings') { if (method === 'PUT') db.settings = { ...body }; return { ...db.settings }; }
+    throw new Error('Mock: нет обработчика ' + method + ' ' + path);
+  };
+}
+
+boot();
+</script>
+</body>
+</html>
