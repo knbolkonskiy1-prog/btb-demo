@@ -145,9 +145,6 @@ h2.sec:first-child{margin-top:14px}
 .grab{width:40px;height:4px;border-radius:4px;background:var(--ln);margin:0 auto 16px}
 .sheet h3{font:600 20px/1.2 var(--fh)}
 .sheet .s{color:var(--tx2);margin-top:6px;font-size:13px}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}
-.chips button{padding:8px 12px;border-radius:var(--rc);border:1px solid var(--ln);background:var(--bg);font-weight:700;font-size:13px;color:var(--tx2)}
-.chips button.on{background:var(--tx);border-color:var(--tx);color:var(--bg)}
 .sheet textarea{width:100%;min-height:90px;margin-top:12px;padding:12px 14px;border-radius:16px;border:1px solid var(--ln);background:var(--bg);color:var(--tx);font:400 15px/1.4 var(--fb);resize:none}
 
 /* web fallback bottom bar */
@@ -382,10 +379,10 @@ const V = {
       <div class="pv"><canvas id="pv" width="1024" height="1280" aria-label="Предпросмотр афиши"></canvas></div>
       <label class="pick press">📷 <span id="pickT">Выбрать фото</span><input type="file" id="photo" accept="image/*"></label>
       ${f('tRu', 'Название (RU) *', p.titleRu || nm(e.title, 'ru'), false, true)}
-      ${f('tEn', 'Название (EN)', p.titleEn || '')}
-      ${f('dRu', 'Описание (RU)', p.descRu || '', true)}
-      ${f('dEn', 'Описание (EN)', p.descEn || '', true)}
-      <p class="note">Без EN-версии администратор вернёт афишу</p>`;
+      ${f('tEn', 'Название (EN) *', p.titleEn || '', false, true)}
+      ${f('dRu', 'Описание (RU) *', p.descRu || '', true)}
+      ${f('dEn', 'Описание (EN) *', p.descEn || '', true)}
+      <p class="note">* Обязательно: посты в канале выходят на русском и английском</p>`;
   },
 
   admin() {
@@ -573,7 +570,8 @@ async function submitPoster() {
   if (busy) return;
   const v = id => $(id).value.trim();
   if (!photo) { hap.err(); toast('Добавьте фото для афиши', true); return; }
-  if (!v('tRu')) { hap.err(); toast('Укажите название (RU)', true); $('tRu').focus(); return; }
+  const need = [['tRu', 'название (RU)'], ['tEn', 'название (EN)'], ['dRu', 'описание (RU)'], ['dEn', 'описание (EN)']].find(([id]) => !v(id));
+  if (need) { hap.err(); toast('Заполните ' + need[1], true); $(need[0]).focus(); return; }
   busy = true; progress(true);
   try {
     drawPoster($('pv'));
@@ -624,13 +622,11 @@ async function saveSettings() {
 
 /* ============ Вернуть: шторка ============ */
 let modalOpen = false;
-const REASONS = ['Добавьте EN-версию', 'Поправьте описание', 'Замените фото'];
 function openReturn(id) {
   modalOpen = true;
   const m = $('modal');
   m.innerHTML = `<div class="mbg" data-act="close"></div><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="rtH">
     <div class="grab"></div><h3 id="rtH">Вернуть ведущему</h3><p class="s">Ведущий увидит комментарий и пришлёт исправленную афишу.</p>
-    <div class="chips">${REASONS.map(r => `<button data-act="reason">${esc(r)}</button>`).join('')}</div>
     <textarea id="rtC" maxlength="300" placeholder="Комментарий для ведущего"></textarea>
     <button class="btnA press" data-act="doReturn" data-id="${esc(id)}">✏️ Вернуть</button></div>`;
   m.classList.add('open');
@@ -656,12 +652,6 @@ document.addEventListener('click', ev => {
     case 'review': hap.light(); go('review', { id }, true); break;
     case 'approve': approve(id); break;
     case 'ret': hap.light(); openReturn(id); break;
-    case 'reason': {
-      const t = $('rtC'), r = el.textContent;
-      el.classList.toggle('on');
-      t.value = el.classList.contains('on') ? (t.value.trim() ? t.value.trim() + '. ' : '') + r : t.value.replace(r, '').replace(/^[\s.]+|[\s.]+$/g, '').replace(/\.\s*\./g, '.');
-      break;
-    }
     case 'doReturn': doReturn(id); break;
     case 'close': closeModal(); break;
     case 'run': runCmd(v); break;
@@ -688,7 +678,7 @@ if (MOCK) {
       ev('e3', D, '12:30', '13:30', 'Пилатес', 'Pilates', pl.roof, 'marina', 'waiting'),
       ev('e4', D, '14:00', '15:00', 'Махалакшми', 'Mahalakshmi', pl.hall, null, 'submitted', '1400-mahalakshmi.jpg', { titleRu: 'Махалакшми', titleEn: 'Mahalakshmi', descRu: 'Практика благодарности и изобилия.', descEn: '' }),
       ev('e5', D, '17:00', '18:00', 'Атма Крия', 'Atma Kriya', pl.roof, null, 'submitted', '1700-atma.jpg', full('Атма Крия', 'Atma Kriya')),
-      ev('e6', D, '17:30', '18:30', 'Сансет гонг', 'Sunset Gong', pl.roof, 'elena', 'returned', '1730-gong.jpg', { titleRu: 'Сансет гонг', titleEn: '', descRu: 'Звуковая медитация на закате.', descEn: '' }, 'Добавьте EN-версию'),
+      ev('e6', D, '17:30', '18:30', 'Сансет гонг', 'Sunset Gong', pl.roof, 'elena', 'returned', '1730-gong.jpg', { titleRu: 'Сансет гонг', titleEn: '', descRu: 'Звуковая медитация на закате.', descEn: '' }, 'Опишите подробнее: что будет на практике'),
       ev('e7', D, '18:30', '19:30', 'Дыхание', 'Breathwork', pl.hall, 'alexander', 'waiting'),
       ev('e8', D, '19:30', null, 'Киноужин', 'Movie dinner', pl.cafe, null, 'waiting'),
       ev('m1', '2026-12-15', '12:30', '13:30', 'Пилатес', 'Pilates', pl.roof, 'marina', 'waiting'),
