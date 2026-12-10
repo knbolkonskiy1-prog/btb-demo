@@ -457,9 +457,13 @@ async function loadBoard() { board = await api('GET', '/api/admin/board'); }
 async function boot() {
   screen = 'loading'; render(false);
   try {
+    // Все запросы сразу, параллельно: не ждём роль, чтобы потом грузить данные (лишний круг до сервера).
+    const pb = loadBoard().catch(e => e), ph = loadHost().catch(e => e);
     await loadMe();
-    if (me.role === 'admin') { await loadBoard(); go('admin'); }
-    else if (me.role === 'host') { await loadHost(); go('host'); }
+    const err = me.role === 'admin' ? await pb : me.role === 'host' ? await ph : null;
+    if (err instanceof Error) throw err;
+    if (me.role === 'admin') go('admin');
+    else if (me.role === 'host') go('host');
     else go('guest');
   } catch (e) { go('error', { msg: e.message }); }
 }
