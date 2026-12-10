@@ -370,7 +370,10 @@ const inTG = !!(tg && tg.initData);
 const PUB_API = 'https://btb-publisher.btb-publisher.workers.dev';
 let role = null;
 if (inTG) fetch(PUB_API + '/api/me', { headers: { 'X-Init-Data': tg.initData } }).then(r => r.ok ? r.json() : null)
-  .then(me => { role = me && me.role; if (role && role !== 'guest' && screen === 'mine') render(false); }).catch(() => {});
+  .then(me => { role = me && me.role; if (!role || role === 'guest') return;
+    // Кабинет понадобится — грузим его заранее, чтобы открылся сразу.
+    document.head.insertAdjacentHTML('beforeend', '<link rel="prefetch" href="cabinet.html?app=1">');
+    if (screen === 'mine') render(false); }).catch(() => {});
 const can = v => inTG && tg.isVersionAtLeast(v);
 if (inTG) {
   tg.ready(); tg.expand();
@@ -1027,7 +1030,9 @@ M.addEventListener('focusin', e => { if (e.target.id === 'impr') setTimeout(() =
 if (inTG) tg.onEvent('viewportChanged', () => { const f = document.activeElement; if (f && f.id === 'impr') f.scrollIntoView({ block: 'center' }); });
 
 /* ============ Старт ============ */
-go('home');
+// Вернулись из кабинета — открываем Профиль, откуда в него ушли.
+let ret = null; try { ret = sessionStorage.getItem('btb-ret'); sessionStorage.removeItem('btb-ret'); } catch (e) {}
+go(ret === 'mine' ? 'mine' : 'home');
 (function splash() {
   const sp = document.getElementById('splash');
   if (sp.classList.contains('gone')) return;
